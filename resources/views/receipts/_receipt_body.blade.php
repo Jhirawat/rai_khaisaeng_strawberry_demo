@@ -27,7 +27,7 @@ $logoSrc = file_exists($logoPath) ? 'data:image/png;base64,'.base64_encode(file_
                 <div class="company-name">{{$displayCompanyName}}</div>
                 <div class="company-subtitle">{{ $company['company_subtitle'] ?? '' }}</div>
                 <div class="company-address-line"><span class="receipt-icon">📍</span><span>{{$displayCompanyAddress}}</span></div>
-                <div class="company-address-line"><span class="receipt-icon">☎</span><span>{{$phones}}</span></div>
+                @if($phones !== '')<div class="company-address-line"><span class="receipt-icon">☎</span><span>{{$phones}}</span></div>@endif
                 <div class="company-address-line"><span class="receipt-icon">✉</span><span>{{$company['company_email'] ?: '-'}}</span></div>
                 <div class="company-address-line"><span class="receipt-icon">เลขประจำตัวผู้เสียภาษี:</span><span>{{$company['company_tax_id'] ?: '-'}}</span></div>
             </div>

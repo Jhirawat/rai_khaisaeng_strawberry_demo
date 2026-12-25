@@ -77,18 +77,30 @@
                 </div>
                 <div class="bg-white rounded-4 shadow-sm p-4">
                     <h5 class="fw-bold mb-3"><i class="bi bi-credit-card me-2 text-danger"></i>{{__('Payment Method')}}</h5>
+                    @php($chosenMethod = in_array(old('payment_method'), $methods, true) ? old('payment_method') : $methods[0])
                     <div class="row g-3">
-                        <div class="col-md-4"><label class="payment-card w-100"><input class="form-check-input me-2 payment-radio" type="radio" name="payment_method" value="qr" checked> QR Code</label></div>
-                        <div class="col-md-4"><label class="payment-card w-100"><input class="form-check-input me-2 payment-radio" type="radio" name="payment_method" value="bank_transfer"> {{__('Bank Transfer')}}</label></div>
-                        <div class="col-md-4"><label class="payment-card w-100"><input class="form-check-input me-2 payment-radio" type="radio" name="payment_method" value="cod"> {{__('Cash on Delivery')}}</label></div>
+                        @foreach(['qr' => __('PromptPay QR'), 'bank_transfer' => __('Bank Transfer'), 'cod' => __('Cash on Delivery')] as $method => $methodLabel)
+                        @if(in_array($method, $methods, true))<div class="col-md-4"><label class="payment-card w-100"><input class="form-check-input me-2 payment-radio" type="radio" name="payment_method" value="{{$method}}" @checked($method === $chosenMethod)> {{$methodLabel}}</label></div>@endif
+                        @endforeach
                     </div>
-                    <div id="qrBox" class="payment-info mt-4 text-center"><div class="small text-muted">{{__('Grand Total')}}</div><div class="fs-4 text-danger fw-bold mb-2" data-summary-total>฿{{number_format($total,2)}}</div><img src="{{asset('promptpay_qr.jpg')}}" class="img-fluid rounded-4 border" style="max-width:330px" alt="PromptPay QR"><p class="mt-3 mb-0 text-muted">{{__('Scan QR code to transfer, then upload the payment slip below')}}</p></div>
+                    @error('payment_method')<div class="text-danger small mt-2">{{$message}}</div>@enderror
+                    @if(in_array('qr', $methods, true))
+                    <div id="qrBox" class="payment-info mt-4 text-center">
+                        <div class="small text-muted">{{__('Grand Total')}}</div><div class="fs-4 text-danger fw-bold mb-2" data-summary-total>฿{{number_format($total,2)}}</div>
+                        <img id="promptPayQr" class="img-fluid rounded-4 border bg-white" width="300" height="300" alt="" hidden>
+                        <p id="promptPayWait" class="promptpay-wait" role="status">{{__('Choose a province first. A QR code with your exact total will appear here.')}}</p>
+                        @if($account['payment_promptpay_name'] !== '')<div class="mt-2"><span class="text-muted">{{__('Receiver')}}:</span> <b>{{$account['payment_promptpay_name']}}</b></div>@endif
+                        <p class="mt-2 mb-0 text-muted">{{__('Scan QR code to transfer, then upload the payment slip below')}}</p>
+                    </div>
+                    @endif
+                    @if(in_array('bank_transfer', $methods, true))
                     <div id="bankBox" class="payment-info mt-4" style="display:none">
                         <div class="bank-transfer-card rounded-4 p-4">
-                            <div class="d-flex align-items-center gap-3 mb-3"><div class="kbank-icon">K</div><div><h5 class="fw-bold mb-0">{{__('Kasikorn Bank')}}</h5><div class="text-muted small">{{__('Bank Transfer Account')}}</div></div></div>
-                            <div class="row g-3 align-items-center"><div class="col-md-7"><div class="small text-muted">{{__('Account Number')}}</div><div class="fs-3 fw-bold bank-number">080-188-2323</div><div class="mt-2"><span class="text-muted">{{__('Account Name')}}:</span> <b>จิรวัฒน์ โปธา</b></div></div><div class="col-md-5 text-md-end"><div class="small text-muted">{{__('Grand Total')}}</div><div class="fs-3 fw-bold text-danger" data-summary-total>฿{{number_format($total,2)}}</div><div class="small text-muted mt-1">{{__('Please transfer the exact amount and upload the slip')}}</div></div></div>
+                            <div class="d-flex align-items-center gap-3 mb-3"><div class="bank-icon"><i class="bi bi-bank"></i></div><div><h5 class="fw-bold mb-0">{{$account['payment_bank_name']}}</h5><div class="text-muted small">{{__('Bank Transfer Account')}}</div></div></div>
+                            <div class="row g-3 align-items-center"><div class="col-md-7"><div class="small text-muted">{{__('Account Number')}}</div><div class="fs-3 fw-bold bank-number">{{$account['payment_bank_account_number']}}</div><div class="mt-2"><span class="text-muted">{{__('Account Name')}}:</span> <b>{{$account['payment_bank_account_name']}}</b></div></div><div class="col-md-5 text-md-end"><div class="small text-muted">{{__('Grand Total')}}</div><div class="fs-3 fw-bold text-danger" data-summary-total>฿{{number_format($total,2)}}</div><div class="small text-muted mt-1">{{__('Please transfer the exact amount and upload the slip')}}</div></div></div>
                         </div>
                     </div>
+                    @endif
                     <div id="codBox" class="payment-info mt-4" style="display:none"><div class="alert alert-warning rounded-4 mb-0">เลือก{{__('Cash on Delivery')}} ระบบจะให้แอดมินตรวจสอบและจัดส่งตามสถานะคำสั่งซื้อ</div></div>
                     <div id="slipBox" class="mt-4"><label class="form-label fw-bold">{{__('Upload Payment Slip')}}</label><input type="file" name="slip" class="form-control rounded-pill" accept="image/*"><div class="form-text">{{__('Image file only, maximum 4MB')}}</div></div>
                 </div>
@@ -111,25 +123,32 @@
         </div>
     </form>
 </div>
-<style>.payment-card{border:1px solid #e2e8f0;border-radius:18px;padding:1rem;background:#fff;font-weight:700;cursor:pointer}.payment-card:hover{border-color:var(--brand);background:#fff7f7}.bank-transfer-card{background:linear-gradient(135deg,#eefaf2,#ffffff);border:1px solid #bfe6ce}.kbank-icon{width:64px;height:64px;border-radius:18px;background:#138f4d;color:#fff;font-size:2rem;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 18px rgba(19,143,77,.25)}.bank-number{letter-spacing:.5px;color:#0b6b3b}</style>
+<style>.payment-card{border:1px solid #e2e8f0;border-radius:18px;padding:1rem;background:#fff;font-weight:700;cursor:pointer}.payment-card:hover{border-color:var(--brand);background:#fff7f7}.bank-transfer-card{background:linear-gradient(135deg,#eefaf2,#ffffff);border:1px solid #bfe6ce}.bank-icon{width:56px;height:56px;border-radius:14px;background:var(--green);color:#fff;font-size:1.6rem;display:flex;align-items:center;justify-content:center;flex:none}.promptpay-wait{display:grid;place-content:center;width:min(300px,100%);aspect-ratio:1;margin:0 auto;padding:1.5rem;border:2px dashed var(--brand);border-radius:12px;color:var(--text)}.promptpay-wait[hidden]{display:none}.bank-number{letter-spacing:.5px;color:var(--green);overflow-wrap:anywhere}</style>
 @endsection
 @push('scripts')
 <script src="{{asset('js/thai-address.js')}}"></script>
 <script>
-function togglePayment(){ const val=document.querySelector('.payment-radio:checked')?.value; document.getElementById('qrBox').style.display=val==='qr'?'block':'none'; document.getElementById('bankBox').style.display=val==='bank_transfer'?'block':'none'; document.getElementById('codBox').style.display=val==='cod'?'block':'none'; document.getElementById('slipBox').style.display=(val==='qr'||val==='bank_transfer')?'block':'none'; }
+function togglePayment(){ const val=document.querySelector('.payment-radio:checked')?.value; const show=(id,on)=>{const el=document.getElementById(id); if(el) el.style.display=on?'block':'none';}; show('qrBox',val==='qr'); show('bankBox',val==='bank_transfer'); show('codBox',val==='cod'); show('slipBox',val==='qr'||val==='bank_transfer'); }
+// An old QR must never stay on screen with a new total.
+function showPromptPayQr(src,message){ const img=document.getElementById('promptPayQr'); const wait=document.getElementById('promptPayWait'); if(!img) return; img.hidden=!src; wait.hidden=!!src; if(src){ img.src=src; img.alt=message; }else{ img.removeAttribute('src'); wait.textContent=message; } }
+const chooseProvinceText=@json(__('Choose a province first. A QR code with your exact total will appear here.'));
 document.querySelectorAll('.payment-radio').forEach(r=>r.addEventListener('change',togglePayment));togglePayment();
 const savedAddressSelect=document.getElementById('savedAddressSelect');
 async function fillSavedAddress(){ if(!savedAddressSelect) return; const opt=savedAddressSelect.options[savedAddressSelect.selectedIndex]; if(!opt || !opt.value) return; document.getElementById('recipientName').value=opt.dataset.recipient || ''; document.getElementById('recipientPhone').value=opt.dataset.phone || ''; document.getElementById('recipientAddress').value=opt.dataset.address || ''; const box=document.getElementById('checkoutAddressBox'); box.querySelector('[data-province]').dataset.value=opt.dataset.province || ''; box.querySelector('[data-district]').dataset.value=opt.dataset.district || ''; box.querySelector('[data-subdistrict]').dataset.value=opt.dataset.subdistrict || ''; box.querySelector('[data-postal]').dataset.value=opt.dataset.postal || ''; await window.initThaiAddressCascader(box); }
 const money=value=>'฿'+Number(value||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
-let summaryTimer;
+let summaryTimer, summaryRequest=0;
 async function refreshOrderSummary(){
     const province=document.getElementById('recipientProvince')?.value || '';
     const status=document.getElementById('summaryStatus');
+    const request=++summaryRequest;
     if(status) status.textContent='กำลังคำนวณยอดล่าสุด…';
+    showPromptPayQr(null,'กำลังคำนวณยอดล่าสุด…');
     try{
         const response=await fetch('{{route('member.checkout.summary')}}?province='+encodeURIComponent(province),{headers:{'Accept':'application/json','X-Requested-With':'XMLHttpRequest'}});
         const data=await response.json();
+        if(request!==summaryRequest) return;
         if(!response.ok) throw new Error(data.message || 'คำนวณยอดไม่สำเร็จ');
+        showPromptPayQr(data.promptpay_qr, data.promptpay_qr ? 'QR พร้อมเพย์ ยอด '+money(data.grand_total) : chooseProvinceText);
         document.querySelectorAll('[data-summary-total]').forEach(el=>el.textContent=money(data.grand_total));
         document.querySelectorAll('[data-summary-before-vat]').forEach(el=>el.textContent=money(data.before_vat));
         document.querySelectorAll('[data-summary-vat]').forEach(el=>el.textContent=money(data.vat));
@@ -138,10 +157,12 @@ async function refreshOrderSummary(){
         document.querySelectorAll('[data-summary-withholding]').forEach(el=>el.textContent=money(data.withholding));
         document.querySelectorAll('[data-summary-shipping-note]').forEach(el=>el.textContent=data.shipping_note || '');
         if(status) status.textContent='อัปเดตยอดตามที่อยู่จัดส่งแล้ว';
-    }catch(error){ if(status) status.textContent=error.message; }
+    }catch(error){ if(request!==summaryRequest) return; if(status) status.textContent=error.message; showPromptPayQr(null,'คำนวณยอดไม่สำเร็จ กรุณาเลือกจังหวัดอีกครั้ง'); }
 }
-function queueSummaryRefresh(){ clearTimeout(summaryTimer); summaryTimer=setTimeout(refreshOrderSummary,250); }
-if(savedAddressSelect){ savedAddressSelect.addEventListener('change',async()=>{await fillSavedAddress(); queueSummaryRefresh();}); fillSavedAddress().then(queueSummaryRefresh); }
+function queueSummaryRefresh(){ summaryRequest++; showPromptPayQr(null,'กำลังคำนวณยอดล่าสุด…'); clearTimeout(summaryTimer); summaryTimer=setTimeout(refreshOrderSummary,250); }
+if(savedAddressSelect){ savedAddressSelect.addEventListener('change',async()=>{await fillSavedAddress();}); fillSavedAddress(); }
+// Fires after the province list is loaded, so the total uses the province really selected.
+document.getElementById('checkoutAddressBox').addEventListener('thai-address:ready',queueSummaryRefresh);
 document.getElementById('recipientProvince')?.addEventListener('change',queueSummaryRefresh);
 function toggleTaxInvoice(){ const box=document.getElementById('taxInvoiceBox'); const on=document.getElementById('needsTaxInvoice')?.checked; if(box) box.style.display=on?'flex':'none'; }
 document.getElementById('needsTaxInvoice')?.addEventListener('change',toggleTaxInvoice); toggleTaxInvoice();

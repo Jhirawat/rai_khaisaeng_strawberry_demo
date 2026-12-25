@@ -40,10 +40,10 @@ class DemoProductionSeeder extends Seeder
     private function seedUsers($now): void
     {
         $users = [
-            ['name'=>'Super Admin','email'=>'sbadmin_test@khaisaeng.test','password'=>Hash::make('password'),'phone'=>'0892655686','role'=>'super_admin','is_active'=>true,'address'=>'134 หมู่ 4 ตำบลบ่อแก้ว อำเภอสะเมิง จังหวัดเชียงใหม่ 50250','email_verified_at'=>$now,'created_at'=>$now->copy()->subMonths(15),'updated_at'=>$now],
-            ['name'=>'Admin Test','email'=>'admin_test@khaisaeng.test','password'=>Hash::make('password'),'phone'=>'0899998295','role'=>'admin','is_active'=>true,'address'=>'ไร่ไขแสงสตรอเบอร์รี่ อำเภอสะเมิง จังหวัดเชียงใหม่','email_verified_at'=>$now,'created_at'=>$now->copy()->subMonths(14),'updated_at'=>$now],
-            ['name'=>'Staff Demo','email'=>'staff_test@khaisaeng.test','password'=>Hash::make('password'),'phone'=>'0810334893','role'=>'staff','is_active'=>true,'address'=>'เชียงใหม่','email_verified_at'=>$now,'created_at'=>$now->copy()->subMonths(13),'updated_at'=>$now],
-            ['name'=>'User Test','email'=>'user_test@khaisaeng.test','password'=>Hash::make('password'),'phone'=>'0812345678','role'=>'member','is_active'=>true,'address'=>'เชียงใหม่','email_verified_at'=>$now,'created_at'=>$now->copy()->subMonths(12),'updated_at'=>$now],
+            ['name'=>'Super Admin','email'=>'sbadmin_test@khaisaeng.test','password'=>Hash::make('password'),'phone'=>'0000000006','role'=>'super_admin','is_active'=>true,'address'=>'134 หมู่ 4 ตำบลบ่อแก้ว อำเภอสะเมิง จังหวัดเชียงใหม่ 50250','email_verified_at'=>$now,'created_at'=>$now->copy()->subMonths(15),'updated_at'=>$now],
+            ['name'=>'Admin Test','email'=>'admin_test@khaisaeng.test','password'=>Hash::make('password'),'phone'=>'0000000007','role'=>'admin','is_active'=>true,'address'=>'ไร่ไขแสงสตรอเบอร์รี่ อำเภอสะเมิง จังหวัดเชียงใหม่','email_verified_at'=>$now,'created_at'=>$now->copy()->subMonths(14),'updated_at'=>$now],
+            ['name'=>'Staff Demo','email'=>'staff_test@khaisaeng.test','password'=>Hash::make('password'),'phone'=>'0000000008','role'=>'staff','is_active'=>true,'address'=>'เชียงใหม่','email_verified_at'=>$now,'created_at'=>$now->copy()->subMonths(13),'updated_at'=>$now],
+            ['name'=>'User Test','email'=>'user_test@khaisaeng.test','password'=>Hash::make('password'),'phone'=>'0000000009','role'=>'member','is_active'=>true,'address'=>'เชียงใหม่','email_verified_at'=>$now,'created_at'=>$now->copy()->subMonths(12),'updated_at'=>$now],
         ];
         $thaiNames = ['กานต์','ณัฐ','มินตรา','ภัทร','ศิริ','อรพิน','เมธา','ชลธิชา','วรัญญา','ธนกร','ปวีณา','กิตติ','อัญชลี','รัตนา','นภัส','เจษฎา','พิมพ์ชนก','สุภาวดี','ชญานิน','ธนวัฒน์','ปุณณภา','กรกมล','ภาณุ','วริศรา','พิชชา','นที','อนงค์','สิริกร','พิชญ์','อรทัย','ธีรภัทร์','ชนาธิป','เบญจพร','สุเมธ','ขวัญชนก','ธัญญา','ภูริ','อริสา','จิรพัฒน์','ปิยธิดา','อาทิตย์','แพรวา','นรินทร์','นลิน','กมลชนก','วุฒิชัย','ปาริชาติ','ศุภชัย','น้ำฝน','เอกชัย'];
         $provinces = ['เชียงใหม่','เชียงราย','ลำพูน','กรุงเทพมหานคร','ชลบุรี','นนทบุรี','ขอนแก่น','ภูเก็ต','นครราชสีมา','สงขลา'];
@@ -69,7 +69,7 @@ class DemoProductionSeeder extends Seeder
             $addresses[] = [
                 'user_id'=>$u->id,
                 'recipient_name'=>$u->name,
-                'phone'=>$u->phone ?? '0800000000',
+                'phone'=>$u->phone ?? '0000000000',
                 'address'=>$u->address ?? '134 หมู่ 4 ตำบลบ่อแก้ว',
                 'province'=>($idx % 5 === 0) ? 'เชียงราย' : (($idx % 7 === 0) ? 'กรุงเทพมหานคร' : 'เชียงใหม่'),
                 'district'=>($idx % 5 === 0) ? 'เมืองเชียงราย' : (($idx % 7 === 0) ? 'เขตปทุมวัน' : 'สะเมิง'),

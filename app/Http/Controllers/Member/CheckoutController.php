@@ -14,9 +14,11 @@ use App\Models\Shipment;
 use App\Models\ShippingAddress;
 use App\Models\User;
 use App\Services\SlipOcrService;
+use App\Support\PaymentAccount;
 use App\Support\ValidatesThaiAddress;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class CheckoutController extends Controller
@@ -34,7 +36,10 @@ class CheckoutController extends Controller
         $defaultAddress = $addresses->firstWhere('is_default', true) ?: $addresses->first();
         $summary = $this->orderSummary($cart, optional($defaultAddress)->province);
 
-        return view('member.checkout', compact('cart', 'addresses', 'defaultAddress', 'summary'));
+        $account = PaymentAccount::all();
+        $methods = PaymentAccount::methods();
+
+        return view('member.checkout', compact('cart', 'addresses', 'defaultAddress', 'summary', 'account', 'methods'));
     }
 
     public function summary(Request $request)
@@ -46,7 +51,11 @@ class CheckoutController extends Controller
             return response()->json(['message' => __('Your cart is empty. Please choose products before checkout.')], 422);
         }
 
-        return response()->json($this->orderSummary($cart, $data['province'] ?? null));
+        $province = $data['province'] ?? null;
+        $summary = $this->orderSummary($cart, $province);
+
+        // No QR until the shipping fee is known: its amount must be the order total.
+        return response()->json($summary + ['promptpay_qr' => $province ? PaymentAccount::qrFor($summary['grand_total']) : null]);
     }
 
     public function store(Request $r)
@@ -59,7 +68,7 @@ class CheckoutController extends Controller
             'district' => 'required|string|max:100',
             'subdistrict' => 'required|string|max:100',
             'postal_code' => ['required', 'regex:/^[0-9]{5}$/'],
-            'payment_method' => 'required|in:bank_transfer,qr,cod',
+            'payment_method' => ['required', Rule::in(PaymentAccount::methods())],
             'slip' => 'required_if:payment_method,bank_transfer,qr|nullable|image|mimes:jpg,jpeg,png|max:5120',
             'needs_tax_invoice' => 'nullable|boolean',
             'customer_tax_id' => ['required_if:needs_tax_invoice,1', 'nullable', 'digits:13'],
@@ -76,6 +85,7 @@ class CheckoutController extends Controller
             'postal_code.required' => 'กรุณาเลือกรหัสไปรษณีย์',
             'postal_code.regex' => 'รหัสไปรษณีย์ต้องเป็นตัวเลข 5 หลัก',
             'payment_method.required' => 'กรุณาเลือกวิธีชำระเงิน',
+            'payment_method.in' => 'วิธีชำระเงินนี้ยังไม่เปิดใช้ กรุณาเลือกวิธีอื่น',
             'slip.required_if' => 'กรุณาอัปโหลดสลิปเมื่อเลือก QR Code หรือโอนผ่านธนาคาร',
             'slip.image' => 'สลิปต้องเป็นไฟล์รูปภาพเท่านั้น',
             'slip.mimes' => 'สลิปต้องเป็นไฟล์ jpg, jpeg หรือ png เท่านั้น',

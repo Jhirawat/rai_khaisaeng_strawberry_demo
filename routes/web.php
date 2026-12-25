@@ -108,6 +108,7 @@ Route::middleware(['auth', 'role:staff,admin,super_admin'])->prefix('admin')->na
 Route::middleware(['auth', 'role:super_admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('company-settings', [CompanySettingsController::class, 'edit'])->name('company-settings.edit');
     Route::patch('company-settings', [CompanySettingsController::class, 'update'])->name('company-settings.update');
+    Route::patch('payment-settings', [CompanySettingsController::class, 'updatePayment'])->name('payment-settings.update');
     Route::get('theme', [ThemeController::class, 'edit'])->name('theme.edit');
     Route::patch('theme', [ThemeController::class, 'update'])->name('theme.update');
     Route::post('theme/preset/{preset}', [ThemeController::class, 'preset'])->name('theme.preset');

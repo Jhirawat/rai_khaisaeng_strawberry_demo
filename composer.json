@@ -15,7 +15,8 @@
     "ext-gd": "*",
     "ext-zip": "*",
     "ext-pdo": "*",
-    "ext-pdo_mysql": "*"
+    "ext-pdo_mysql": "*",
+    "bacon/bacon-qr-code": "^3.0"
   },
   "require-dev": {
     "fakerphp/faker": "^1.23",

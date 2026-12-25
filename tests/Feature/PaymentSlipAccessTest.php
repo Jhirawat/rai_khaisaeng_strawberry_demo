@@ -9,6 +9,7 @@ use App\Models\Inventory;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\Product;
+use App\Models\Setting;
 use App\Models\ThaiDistrict;
 use App\Models\ThaiProvince;
 use App\Models\ThaiSubdistrict;
@@ -34,6 +35,9 @@ class PaymentSlipAccessTest extends TestCase
         Storage::fake('local');
         Storage::fake('public');
         $member = $this->createCheckoutCart();
+        foreach (['payment_bank_name' => 'Demo Bank', 'payment_bank_account_number' => '0000000000', 'payment_bank_account_name' => 'Demo Account'] as $key => $value) {
+            Setting::setValue($key, $value);
+        }
         $this->app->instance(SlipOcrService::class, new class extends SlipOcrService
         {
             public function analyze(string $absolutePath, ?float $expectedAmount = null): array

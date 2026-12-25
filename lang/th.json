@@ -109,7 +109,6 @@
   "Customer Policy": "นโยบายลูกค้า",
   "Bank Transfer Account": "บัญชีธนาคารสำหรับโอนเงิน",
   "Bank": "ธนาคาร",
-  "Kasikorn Bank": "กสิกรไทย",
   "Account Number": "เลขบัญชี",
   "Account Name": "ชื่อบัญชี",
   "Cash on delivery selected. Admin will verify and ship the order according to status.": "เลือกเก็บเงินปลายทาง ระบบจะให้แอดมินตรวจสอบและจัดส่งตามสถานะคำสั่งซื้อ",
@@ -117,9 +116,6 @@
   "Scan QR code to transfer, then upload the payment slip below": "สแกน QR เพื่อโอนเข้าบัญชี แล้วอัปโหลดสลิปด้านล่าง",
   "Samoeng District, Chiang Mai": "อำเภอสะเมิง จังหวัดเชียงใหม่",
   "Bo Kaeo Subdistrict, Samoeng District, Chiang Mai": "ตำบลบ่อแก้ว อำเภอสะเมิง จังหวัดเชียงใหม่",
-  "Khun Khaisaeng": "คุณไขแสง",
-  "Khun Aoy": "คุณอ๋อย",
-  "Khun Tee": "คุณตี๋",
   "Check product status, payment status, and order details": "ตรวจสอบสถานะสินค้า สถานะชำระเงิน และรายละเอียดคำสั่งซื้อ",
   "Order Status": "สถานะคำสั่งซื้อ",
   "Payment Status": "สถานะชำระเงิน",
@@ -211,5 +207,8 @@
   "Tracking number": "หมายเลขติดตามพัสดุ",
   "Payment summary": "สรุปการชำระเงิน",
   "Payment Method": "วิธีชำระเงิน",
-  "Shipping address": "ที่อยู่จัดส่ง"
+  "Shipping address": "ที่อยู่จัดส่ง",
+  "PromptPay QR": "QR พร้อมเพย์",
+  "Receiver": "ชื่อผู้รับ",
+  "Choose a province first. A QR code with your exact total will appear here.": "เลือกจังหวัดก่อน แล้ว QR พร้อมยอดที่ต้องจ่ายจะขึ้นตรงนี้"
 }

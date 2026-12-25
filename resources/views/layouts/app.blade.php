@@ -131,18 +131,18 @@
     <div class="container">
         <div class="row g-4">
             @php
-                $companyPhone1Name = \App\Models\Setting::getValue('company_phone_1_name','คุณไขแสง');
-                $companyPhone1 = \App\Models\Setting::getValue('company_phone_1','089-999-8295');
-                $companyPhone2Name = \App\Models\Setting::getValue('company_phone_2_name','คุณอ๋อย');
-                $companyPhone2 = \App\Models\Setting::getValue('company_phone_2','081-033-4893');
-                $companyPhone3Name = \App\Models\Setting::getValue('company_phone_3_name','คุณตี๋');
-                $companyPhone3 = \App\Models\Setting::getValue('company_phone_3','089-265-5685');
+                // Nothing is shown until a super admin fills these in.
+                $companyContacts = collect([1, 2, 3])->map(fn ($n) => [
+                    'name' => (string) \App\Models\Setting::getValue("company_phone_{$n}_name", ''),
+                    'phone' => (string) \App\Models\Setting::getValue("company_phone_{$n}", ''),
+                ])->filter(fn ($contact) => $contact['phone'] !== '')->values();
+                $contactTel = preg_replace('/\D+/', '', $companyContacts[0]['phone'] ?? '');
                 $companyMapUrl = \App\Models\Setting::getValue('company_map_url','https://maps.app.goo.gl/GyHtBcHiVML1NudQ9');
                 $companyMapEmbed = 'https://www.google.com/maps?q=18.854859,98.561256&z=16&output=embed';
             @endphp
-            <div class="col-lg-3"><h5 class="fw-bold">{{__('Rai Khaisaeng Strawberry Farm')}}</h5><p class="mb-2">{{__('Rai Khaisaeng Strawberry Farm and Community Products')}}</p><p class="mb-1"><i class="bi bi-person"></i> {{$companyPhone1Name}} {{$companyPhone1}}</p><p class="mb-1"><i class="bi bi-person"></i> {{$companyPhone2Name}} {{$companyPhone2}}</p><p class="mb-3"><i class="bi bi-person"></i> {{$companyPhone3Name}} {{$companyPhone3}}</p><a class="btn btn-outline-light px-4" href="tel:{{preg_replace('/\D+/','',$companyPhone1)}}">{{__('Contact Us')}} <i class="bi bi-chevron-right"></i></a></div>
+            <div class="col-lg-3"><h5 class="fw-bold">{{__('Rai Khaisaeng Strawberry Farm')}}</h5><p class="mb-2">{{__('Rai Khaisaeng Strawberry Farm and Community Products')}}</p>@foreach($companyContacts as $contact)<p class="mb-1"><i class="bi bi-person"></i> {{$contact['name']}} {{$contact['phone']}}</p>@endforeach @if($contactTel !== '')<a class="btn btn-outline-light px-4 mt-2" href="tel:{{$contactTel}}">{{__('Contact Us')}} <i class="bi bi-chevron-right"></i></a>@endif</div>
             <div class="col-lg-4"><h5 class="fw-bold">{{__('Map and Branch')}}</h5><p>{{__('Rai Khaisaeng Strawberry Farm')}} {{__('Bo Kaeo Subdistrict, Samoeng District, Chiang Mai')}}</p><iframe class="footer-map mb-2" loading="lazy" title="{{__('Map of Rai Khaisaeng Strawberry Farm')}}" src="{{$companyMapEmbed}}"></iframe><a target="_blank" rel="noopener noreferrer" href="{{$companyMapUrl}}"><i class="bi bi-map me-2"></i> {{__('Open Google Maps')}}</a></div>
-            <div class="col-lg-3"><h5 class="fw-bold">{{__('Help')}}</h5><p><a href="{{route('shop.products')}}">{{__('All Products')}}</a></p>@auth<p><a href="{{route('member.orders')}}">{{__('Orders')}}</a></p>@else<p><a href="{{route('login')}}">{{__('Track your order')}}</a></p>@endauth<p><a href="tel:{{preg_replace('/\D+/','',$companyPhone1)}}">{{__('Contact the farm')}}</a></p></div>
+            <div class="col-lg-3"><h5 class="fw-bold">{{__('Help')}}</h5><p><a href="{{route('shop.products')}}">{{__('All Products')}}</a></p>@auth<p><a href="{{route('member.orders')}}">{{__('Orders')}}</a></p>@else<p><a href="{{route('login')}}">{{__('Track your order')}}</a></p>@endauth @if($contactTel !== '')<p><a href="tel:{{$contactTel}}">{{__('Contact the farm')}}</a></p>@endif</div>
             <div class="col-lg-2"><h5 class="fw-bold">{{__('Contact Channels')}}</h5><div class="mt-3">@if($socialFacebook !== '#')<a class="social-circle social-facebook" href="{{$socialFacebook}}" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="bi bi-facebook"></i></a>@endif @if($socialYoutube !== '#')<a class="social-circle social-youtube" href="{{$socialYoutube}}" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><i class="bi bi-youtube"></i></a>@endif @if($socialLine !== '#')<a class="social-circle social-line" href="{{$socialLine}}" target="_blank" rel="noopener noreferrer" aria-label="LINE"><i class="bi bi-line"></i></a>@endif</div></div>
         </div>
         <hr class="border-light opacity-25 my-4"><div class="d-flex flex-wrap justify-content-between small"><span>© {{date('Y')}} {{__('Rai Khaisaeng Strawberry Farm')}}</span><span>{{__('Privacy Policy')}} | {{__('Customer Policy')}}</span></div>

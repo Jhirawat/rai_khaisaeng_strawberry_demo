@@ -110,7 +110,6 @@
   "Customer Policy": "Customer Policy",
   "Bank Transfer Account": "Bank Transfer Account",
   "Bank": "Bank",
-  "Kasikorn Bank": "Kasikorn Bank",
   "Account Number": "Account Number",
   "Account Name": "Account Name",
   "Cash on delivery selected. Admin will verify and ship the order according to status.": "Cash on delivery selected. Admin will verify and ship the order according to status.",
@@ -118,9 +117,6 @@
   "Scan QR code to transfer, then upload the payment slip below": "Scan QR code to transfer, then upload the payment slip below",
   "Samoeng District, Chiang Mai": "Samoeng District, Chiang Mai",
   "Bo Kaeo Subdistrict, Samoeng District, Chiang Mai": "Bo Kaeo Subdistrict, Samoeng District, Chiang Mai",
-  "Khun Khaisaeng": "Khun Khaisaeng",
-  "Khun Aoy": "Khun Aoy",
-  "Khun Tee": "Khun Tee",
   "Check product status, payment status, and order details": "Check product status, payment status, and order details",
   "Order Status": "Order Status",
   "Payment Status": "Payment Status",
@@ -212,5 +208,8 @@
   "Tracking number": "Tracking number",
   "Payment summary": "Payment summary",
   "Payment Method": "Payment Method",
-  "Shipping address": "Shipping address"
+  "Shipping address": "Shipping address",
+  "PromptPay QR": "PromptPay QR",
+  "Receiver": "Receiver",
+  "Choose a province first. A QR code with your exact total will appear here.": "Choose a province first. A QR code with your exact total will appear here."
 }

@@ -29,7 +29,7 @@
       province.addEventListener('change', async()=>{ old.district=''; old.subdistrict=''; old.postal=''; await loadDistricts(); });
       district.addEventListener('change', async()=>{ old.subdistrict=''; old.postal=''; await loadSubdistricts(); });
       subdistrict.addEventListener('change', ()=>{ old.postal=''; loadPostal(); });
-      try{ await loadProvinces(); }catch(e){ console.error(e); }
+      try{ await loadProvinces(); box.dispatchEvent(new Event('thai-address:ready')); }catch(e){ console.error(e); }
     });
   };
   document.addEventListener('DOMContentLoaded',()=>window.initThaiAddressCascader());

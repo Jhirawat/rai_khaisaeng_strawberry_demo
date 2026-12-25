@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
 use App\Support\ActivityLogger;
+use App\Support\PaymentAccount;
+use App\Support\PromptPayQr;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -18,12 +20,12 @@ class CompanySettingsController extends Controller
         'company_address_en' => '134 Moo 4, Bo Kaeo Subdistrict, Samoeng District, Chiang Mai 50250',
         'company_tax_id' => '111xxxxxxxxxx',
         'company_email' => 'info@khaisaeng-strawberry.test',
-        'company_phone_1_name' => 'คุณไขแสง',
-        'company_phone_1' => '089-999-8295',
-        'company_phone_2_name' => 'คุณอ๋อย',
-        'company_phone_2' => '081-033-4893',
-        'company_phone_3_name' => 'คุณตี๋',
-        'company_phone_3' => '089-265-5685',
+        'company_phone_1_name' => '',
+        'company_phone_1' => '',
+        'company_phone_2_name' => '',
+        'company_phone_2' => '',
+        'company_phone_3_name' => '',
+        'company_phone_3' => '',
         'company_signatory_name' => 'ผู้มีอำนาจลงนาม',
         'company_map_url' => 'https://maps.app.goo.gl/GyHtBcHiVML1NudQ9',
         'site_logo_th' => 'images/logo-nav-th.png',
@@ -44,7 +46,34 @@ class CompanySettingsController extends Controller
             $settings[$key] = Setting::getValue($key, $default);
         }
 
-        return view('admin.settings.company', compact('settings'));
+        return view('admin.settings.company', ['settings' => $settings, 'account' => PaymentAccount::all()]);
+    }
+
+    public function updatePayment(Request $request)
+    {
+        foreach (['payment_bank_account_number', 'payment_promptpay_id'] as $number) {
+            if (is_string($request->input($number))) {
+                $request->merge([$number => PromptPayQr::normalizeId($request->input($number)) ?: null]);
+            }
+        }
+        $data = $request->validate([
+            'payment_bank_name' => ['present', 'nullable', 'required_with:payment_bank_account_number,payment_bank_account_name', 'string', 'max:100'],
+            'payment_bank_account_number' => ['present', 'nullable', 'required_with:payment_bank_name,payment_bank_account_name', 'regex:/^\d{10,15}$/D'],
+            'payment_bank_account_name' => ['present', 'nullable', 'required_with:payment_bank_name,payment_bank_account_number', 'string', 'max:255'],
+            'payment_promptpay_id' => ['present', 'nullable', 'required_with:payment_promptpay_name', function (string $attribute, mixed $value, \Closure $fail) {
+                if (! is_string($value) || ! PromptPayQr::isValidId($value)) {
+                    $fail('หมายเลขพร้อมเพย์ไม่ถูกต้อง ใช้เบอร์มือถือ 10 หลัก เลขบัตรประชาชน/เลขภาษี 13 หลัก หรือ e-Wallet 15 หลัก');
+                }
+            }],
+            'payment_promptpay_name' => ['present', 'nullable', 'required_with:payment_promptpay_id', 'string', 'max:255'],
+        ], [
+            'required_with' => 'กรุณากรอก:attribute ให้ครบ หรือเว้นว่างทั้งชุดเพื่อปิดวิธีจ่ายนี้',
+            'payment_bank_account_number.regex' => 'เลขที่บัญชีต้องเป็นตัวเลข 10-15 หลัก',
+        ], PaymentAccount::LABELS);
+
+        $changed = PaymentAccount::update($data);
+
+        return back()->with('success', $changed ? 'บันทึกบัญชีรับเงินและประวัติการแก้ไขแล้ว' : 'ข้อมูลบัญชีรับเงินเหมือนเดิม ไม่มีการแก้ไข');
     }
 
     public function update(Request $request)
@@ -73,7 +102,9 @@ class CompanySettingsController extends Controller
         $data = $request->validate($rules);
         foreach ($this->fields as $key => $default) {
             if (! str_ends_with($key, '_file')) {
-                Setting::setValue($key, $data[$key] ?? Setting::getValue($key, $default));
+                // Contact details may be cleared on purpose; a field left out of the request is never touched.
+                $clears = str_starts_with($key, 'company_phone_') && $request->exists($key);
+                Setting::setValue($key, $data[$key] ?? ($clears ? '' : Setting::getValue($key, $default)));
             }
         }
 

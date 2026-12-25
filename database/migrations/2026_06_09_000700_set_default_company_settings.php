@@ -7,6 +7,7 @@ return new class extends Migration {
     public function up(): void
     {
         if (!Schema::hasTable('settings')) return;
+        // Contact and payment details start empty and are set by a super admin. Saved values are never replaced.
         $settings = [
             'company_name' => 'ไร่ไขแสงสตรอเบอร์รี่',
             'company_name_en' => 'Rai Khaisaeng Strawberry',
@@ -15,15 +16,9 @@ return new class extends Migration {
             'company_address_en' => '134 Moo 4, Bo Kaeo Subdistrict, Samoeng District, Chiang Mai 50250',
             'company_tax_id' => '111xxxxxxxxxx',
             'company_email' => 'info@khaisaeng-strawberry.test',
-            'company_phone_1_name' => 'คุณไขแสง',
-            'company_phone_1' => '089-999-8295',
-            'company_phone_2_name' => 'คุณอ๋อย',
-            'company_phone_2' => '081-033-4893',
-            'company_phone_3_name' => 'คุณตี๋',
-            'company_phone_3' => '089-265-5685',
         ];
         foreach ($settings as $key => $value) {
-            DB::table('settings')->updateOrInsert(['key'=>$key], ['value'=>$value, 'created_at'=>now(), 'updated_at'=>now()]);
+            DB::table('settings')->insertOrIgnore(['key' => $key, 'value'=>$value, 'created_at'=>now(), 'updated_at'=>now()]);
         }
     }
     public function down(): void {}

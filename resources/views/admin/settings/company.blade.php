@@ -94,7 +94,7 @@
                 <div class="small mt-2" data-preview-field="company_address">{{$settings['company_address']}}</div>
                 <div class="small">เลขผู้เสียภาษี: <span data-preview-field="company_tax_id">{{$settings['company_tax_id']}}</span></div>
                 <div class="small">Email: <span data-preview-field="company_email">{{$settings['company_email']}}</span></div>
-                <div class="small">โทร: <span data-preview-phones>{{$settings['company_phone_1']}}, {{$settings['company_phone_2']}}, {{$settings['company_phone_3']}}</span></div>
+                <div class="small">โทร: <span data-preview-phones>{{collect([1,2,3])->map(fn($n)=>$settings['company_phone_'.$n])->filter()->implode(', ') ?: '—'}}</span></div>
             </div>
         </div>
     </div>
@@ -103,6 +103,26 @@
     <a href="{{route('admin.dashboard')}}" class="btn btn-light rounded-pill px-4">ยกเลิก</a>
     <button class="btn btn-danger rounded-pill px-5">บันทึกข้อมูลร้านค้า</button>
 </div>
+</form>
+<form method="POST" action="{{route('admin.payment-settings.update')}}" class="content-card p-4 mt-4" id="payment-account">
+    @csrf @method('PATCH')
+    <h5 class="fw-bold mb-1"><i class="bi bi-bank me-2"></i>บัญชีรับเงิน</h5>
+    <p class="text-muted">วิธีจ่ายที่กรอกไม่ครบจะไม่แสดงให้ลูกค้าเห็น · ทุกการแก้ไขเก็บประวัติว่าใครแก้ เมื่อไร จากอะไรเป็นอะไร</p>
+    <div class="row g-4">
+        <div class="col-lg-6"><h6 class="fw-bold">พร้อมเพย์ (สร้าง QR พร้อมยอดให้เอง)</h6><div class="row g-3">
+                <div class="col-md-6"><label class="form-label" for="payment_promptpay_id">หมายเลขพร้อมเพย์</label><input id="payment_promptpay_id" class="form-control rounded-pill @error('payment_promptpay_id') is-invalid @enderror" name="payment_promptpay_id" value="{{old('payment_promptpay_id',$account['payment_promptpay_id'])}}" placeholder="เบอร์มือถือ หรือเลข 13 หลัก" autocomplete="off" inputmode="numeric" maxlength="25">@error('payment_promptpay_id')<div class="invalid-feedback">{{$message}}</div>@enderror</div>
+                <div class="col-md-6"><label class="form-label" for="payment_promptpay_name">ชื่อผู้รับ</label><input id="payment_promptpay_name" class="form-control rounded-pill @error('payment_promptpay_name') is-invalid @enderror" name="payment_promptpay_name" value="{{old('payment_promptpay_name',$account['payment_promptpay_name'])}}" placeholder="ชื่อที่ลูกค้าเห็นตอนโอน" autocomplete="off">@error('payment_promptpay_name')<div class="invalid-feedback">{{$message}}</div>@enderror</div>
+        </div></div>
+        <div class="col-lg-6"><h6 class="fw-bold">โอนเข้าบัญชีธนาคาร</h6><div class="row g-3">
+                <div class="col-md-6"><label class="form-label" for="payment_bank_name">ธนาคาร</label><input id="payment_bank_name" class="form-control rounded-pill @error('payment_bank_name') is-invalid @enderror" name="payment_bank_name" value="{{old('payment_bank_name',$account['payment_bank_name'])}}" placeholder="ชื่อธนาคาร" autocomplete="off">@error('payment_bank_name')<div class="invalid-feedback">{{$message}}</div>@enderror</div>
+                <div class="col-md-6"><label class="form-label" for="payment_bank_account_number">เลขที่บัญชี</label><input id="payment_bank_account_number" class="form-control rounded-pill @error('payment_bank_account_number') is-invalid @enderror" name="payment_bank_account_number" value="{{old('payment_bank_account_number',$account['payment_bank_account_number'])}}" placeholder="ตัวเลข 10-15 หลัก" autocomplete="off" inputmode="numeric" maxlength="25">@error('payment_bank_account_number')<div class="invalid-feedback">{{$message}}</div>@enderror</div>
+                <div class="col-md-6"><label class="form-label" for="payment_bank_account_name">ชื่อบัญชี</label><input id="payment_bank_account_name" class="form-control rounded-pill @error('payment_bank_account_name') is-invalid @enderror" name="payment_bank_account_name" value="{{old('payment_bank_account_name',$account['payment_bank_account_name'])}}" placeholder="ตามหน้าสมุดบัญชี" autocomplete="off">@error('payment_bank_account_name')<div class="invalid-feedback">{{$message}}</div>@enderror</div>
+        </div></div>
+    </div>
+    <div class="d-flex flex-wrap justify-content-end align-items-center gap-3 mt-4">
+        <a href="{{route('admin.activity-logs.index',['action'=>\App\Support\PaymentAccount::HISTORY_ACTION])}}">ดูประวัติการแก้ไข</a>
+        <button class="btn btn-danger rounded-pill px-5" onclick="return confirm('ยืนยันแก้บัญชีรับเงิน? ลูกค้าจะโอนเข้าบัญชีนี้ทันที')">บันทึกบัญชีรับเงิน</button>
+    </div>
 </form>
 <script>
 document.querySelectorAll('[data-preview-field]').forEach(output=>{
