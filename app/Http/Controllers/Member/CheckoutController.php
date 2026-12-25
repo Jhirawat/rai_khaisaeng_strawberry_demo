@@ -102,6 +102,7 @@ class CheckoutController extends Controller
             'slip.required_if' => 'กรุณาอัปโหลดสลิปเมื่อเลือก QR Code หรือโอนผ่านธนาคาร',
             'slip.image' => 'สลิปต้องเป็นไฟล์รูปภาพเท่านั้น',
             'slip.mimes' => 'สลิปต้องเป็นไฟล์ jpg, jpeg หรือ png เท่านั้น',
+            'slip.uploaded' => 'อัปโหลดสลิปไม่สำเร็จ กรุณาลองใหม่ ไฟล์ต้องไม่เกิน 5MB',
             'slip.max' => 'สลิปต้องมีขนาดไม่เกิน 5MB',
             'customer_tax_id.required_if' => 'กรุณากรอกเลขประจำตัวผู้เสียภาษี',
             'customer_tax_id.digits' => 'เลขประจำตัวผู้เสียภาษีต้องเป็นตัวเลข 13 หลัก',

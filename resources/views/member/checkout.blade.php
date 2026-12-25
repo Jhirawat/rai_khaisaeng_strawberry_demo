@@ -111,7 +111,7 @@
                     @if(in_array('cod', $methods, true))
                     <div id="codBox" class="payment-info mt-4" style="display:none"><div class="alert alert-warning rounded-4 mb-0">เลือก{{__('Cash on Delivery')}} ระบบจะให้แอดมินตรวจสอบและจัดส่งตามสถานะคำสั่งซื้อ</div></div>
                     @endif
-                    <div id="slipBox" class="mt-4"><label class="form-label fw-bold">{{__('Upload Payment Slip')}}</label><input type="file" name="slip" class="form-control rounded-pill" accept="image/*"><div class="form-text">{{__('Image file only, maximum 4MB')}}</div></div>
+                    <div id="slipBox" class="mt-4"><label class="form-label fw-bold">{{__('Upload Payment Slip')}}</label><input type="file" name="slip" class="form-control rounded-pill" accept="image/*"><div class="form-text">{{__('Image file only, maximum 5MB')}}</div></div>
                     @endif
                 </div>
             </div>

@@ -112,7 +112,7 @@
   "Account Number": "เลขบัญชี",
   "Account Name": "ชื่อบัญชี",
   "Cash on delivery selected. Admin will verify and ship the order according to status.": "เลือกเก็บเงินปลายทาง ระบบจะให้แอดมินตรวจสอบและจัดส่งตามสถานะคำสั่งซื้อ",
-  "Image file only, maximum 4MB": "รองรับไฟล์รูปภาพ ขนาดไม่เกิน 4MB",
+  "Image file only, maximum 5MB": "รองรับไฟล์รูปภาพ ขนาดไม่เกิน 5MB",
   "Scan QR code to transfer, then upload the payment slip below": "สแกน QR เพื่อโอนเข้าบัญชี แล้วอัปโหลดสลิปด้านล่าง",
   "Samoeng District, Chiang Mai": "อำเภอสะเมิง จังหวัดเชียงใหม่",
   "Bo Kaeo Subdistrict, Samoeng District, Chiang Mai": "ตำบลบ่อแก้ว อำเภอสะเมิง จังหวัดเชียงใหม่",
