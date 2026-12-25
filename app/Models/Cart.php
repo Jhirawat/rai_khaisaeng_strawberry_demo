@@ -22,6 +22,12 @@ class Cart extends Model
         return $this->hasMany(CartItem::class);
     }
 
+    /** Read again on every call, so a category ticked a moment ago already counts. */
+    public function hasFreshGoods(): bool
+    {
+        return $this->items()->whereHas('product', fn ($product) => $product->withTrashed()->whereRelation('category', 'is_fresh', true))->exists();
+    }
+
     /** The cart of the signed-in member, or of this browser session. */
     public static function current(): ?self
     {

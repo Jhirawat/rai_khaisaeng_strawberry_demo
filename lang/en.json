@@ -220,5 +220,9 @@
   "Keep this order number": "Keep this order number",
   "Track it with this number and your phone number. No account needed.": "Track it with this number and your phone number. No account needed.",
   "Order right away. No account needed.": "Order right away. No account needed.",
-  "Have an account? Login": "Have an account? Login"
+  "Have an account? Login": "Have an account? Login",
+  "Online ordering is not available for this cart yet": "Online ordering is not available for this cart yet",
+  "Fresh produce must be paid by transfer first, and the farm has not opened online payment yet. Please contact the farm to order. Your cart is still saved.": "Fresh produce must be paid by transfer first, and the farm has not opened online payment yet. Please contact the farm to order. Your cart is still saved.",
+  "Fresh produce must be paid by transfer first, so cash on delivery is not available": "Fresh produce must be paid by transfer first, so cash on delivery is not available",
+  "This payment method is not open yet. Please choose another one or contact the farm.": "This payment method is not open yet. Please choose another one or contact the farm."
 }

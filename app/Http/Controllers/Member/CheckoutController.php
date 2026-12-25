@@ -40,9 +40,10 @@ class CheckoutController extends Controller
         $summary = $this->orderSummary($cart, optional($defaultAddress)->province);
 
         $account = PaymentAccount::all();
-        $methods = PaymentAccount::methods();
+        $methods = PaymentAccount::methods($cart);
+        $hasFreshGoods = $cart->hasFreshGoods();
 
-        return view('member.checkout', compact('cart', 'addresses', 'defaultAddress', 'summary', 'account', 'methods'));
+        return view('member.checkout', compact('cart', 'addresses', 'defaultAddress', 'summary', 'account', 'methods', 'hasFreshGoods'));
     }
 
     public function summary(Request $request)
@@ -70,6 +71,8 @@ class CheckoutController extends Controller
             }
         }
 
+        $cart = Cart::current();
+        $methodRefused = $this->methodRefused($cart, $r->input('payment_method'));
         $d = $r->validate([
             'recipient_name' => 'required|string|max:255',
             'phone' => ['required', 'regex:/^[0-9]{9,10}$/'],
@@ -78,7 +81,7 @@ class CheckoutController extends Controller
             'district' => 'required|string|max:100',
             'subdistrict' => 'required|string|max:100',
             'postal_code' => ['required', 'regex:/^[0-9]{5}$/'],
-            'payment_method' => ['required', Rule::in(PaymentAccount::methods())],
+            'payment_method' => ['required', Rule::in(PaymentAccount::methods($cart))],
             'slip' => 'required_if:payment_method,bank_transfer,qr|nullable|image|mimes:jpg,jpeg,png|max:5120',
             'needs_tax_invoice' => 'nullable|boolean',
             'customer_tax_id' => ['required_if:needs_tax_invoice,1', 'nullable', 'digits:13'],
@@ -95,7 +98,7 @@ class CheckoutController extends Controller
             'postal_code.required' => 'กรุณาเลือกรหัสไปรษณีย์',
             'postal_code.regex' => 'รหัสไปรษณีย์ต้องเป็นตัวเลข 5 หลัก',
             'payment_method.required' => 'กรุณาเลือกวิธีชำระเงิน',
-            'payment_method.in' => 'วิธีชำระเงินนี้ยังไม่เปิดใช้ กรุณาเลือกวิธีอื่น',
+            'payment_method.in' => $methodRefused,
             'slip.required_if' => 'กรุณาอัปโหลดสลิปเมื่อเลือก QR Code หรือโอนผ่านธนาคาร',
             'slip.image' => 'สลิปต้องเป็นไฟล์รูปภาพเท่านั้น',
             'slip.mimes' => 'สลิปต้องเป็นไฟล์ jpg, jpeg หรือ png เท่านั้น',
@@ -164,6 +167,11 @@ class CheckoutController extends Controller
 
             if (! $userId) {
                 GuestOrders::enforceLimits($d['phone']);
+            }
+
+            // Asked again under the lock: the cart or the category may have changed since the page was checked.
+            if (! in_array($d['payment_method'], PaymentAccount::methods($cart), true)) {
+                throw ValidationException::withMessages(['payment_method' => $this->methodRefused($cart, $d['payment_method'])]);
             }
 
             foreach ($cart->items as $item) {
@@ -261,6 +269,13 @@ class CheckoutController extends Controller
         });
 
         return $userId ? $place() : GuestOrders::onePerPhone($d['phone'], $place);
+    }
+
+    private function methodRefused(?Cart $cart, mixed $method): string
+    {
+        return $method === 'cod' && $cart?->hasFreshGoods()
+            ? __('Fresh produce must be paid by transfer first, so cash on delivery is not available')
+            : __('This payment method is not open yet. Please choose another one or contact the farm.');
     }
 
     private function toGuestOrder(Order $order): RedirectResponse

@@ -80,12 +80,16 @@
                 @endif
                 <div class="bg-white rounded-4 shadow-sm p-4">
                     <h5 class="fw-bold mb-3"><i class="bi bi-credit-card me-2 text-danger"></i>{{__('Payment Method')}}</h5>
+                    @if($methods === [])
+                    @include('member._cannot_order')
+                    @else
                     @php($chosenMethod = in_array(old('payment_method'), $methods, true) ? old('payment_method') : $methods[0])
                     <div class="row g-3">
                         @foreach(['qr' => __('PromptPay QR'), 'bank_transfer' => __('Bank Transfer'), 'cod' => __('Cash on Delivery')] as $method => $methodLabel)
                         @if(in_array($method, $methods, true))<div class="col-md-4"><label class="payment-card w-100"><input class="form-check-input me-2 payment-radio" type="radio" name="payment_method" value="{{$method}}" @checked($method === $chosenMethod)> {{$methodLabel}}</label></div>@endif
                         @endforeach
                     </div>
+                    @if($hasFreshGoods)<p class="mt-3 mb-0" id="freshNote"><i class="bi bi-info-circle" aria-hidden="true"></i> {{__('Fresh produce must be paid by transfer first, so cash on delivery is not available')}}</p>@endif
                     @error('payment_method')<div class="text-danger small mt-2">{{$message}}</div>@enderror
                     @if(in_array('qr', $methods, true))
                     <div id="qrBox" class="payment-info mt-4 text-center">
@@ -104,8 +108,11 @@
                         </div>
                     </div>
                     @endif
+                    @if(in_array('cod', $methods, true))
                     <div id="codBox" class="payment-info mt-4" style="display:none"><div class="alert alert-warning rounded-4 mb-0">เลือก{{__('Cash on Delivery')}} ระบบจะให้แอดมินตรวจสอบและจัดส่งตามสถานะคำสั่งซื้อ</div></div>
+                    @endif
                     <div id="slipBox" class="mt-4"><label class="form-label fw-bold">{{__('Upload Payment Slip')}}</label><input type="file" name="slip" class="form-control rounded-pill" accept="image/*"><div class="form-text">{{__('Image file only, maximum 4MB')}}</div></div>
+                    @endif
                 </div>
             </div>
             <div class="col-lg-5">
@@ -122,7 +129,7 @@
                     <hr>
                     <div class="d-flex justify-content-between fs-5"><span class="fw-bold">{{__('Grand Total')}}</span><b class="text-danger" data-summary-total>฿{{number_format($total,2)}}</b></div>
                     <div class="small text-muted mt-2" id="summaryStatus" role="status" aria-live="polite"></div>
-                    <div class="checkout-submit-wrap"><button class="btn btn-brand btn-lg rounded-pill w-100 mt-4 js-place-order-btn"><i class="bi bi-check2-circle"></i> {{__('Place Order')}}</button></div>
+                    @if($methods !== [])<div class="checkout-submit-wrap"><button class="btn btn-brand btn-lg rounded-pill w-100 mt-4 js-place-order-btn"><i class="bi bi-check2-circle"></i> {{__('Place Order')}}</button></div>@endif
                     <a class="btn btn-outline-secondary rounded-pill w-100 mt-2" href="{{route('member.cart')}}">{{__('Back to Cart')}}</a>
                 </div>
             </div>

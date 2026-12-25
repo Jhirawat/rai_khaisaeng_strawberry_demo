@@ -24,19 +24,19 @@ class CategoryController extends Controller
 
     public function store(Request $r)
     {
-        $d = $r->validate(['name' => 'required', 'name_en' => 'nullable|string|max:255', 'description' => 'nullable']);
+        $d = $r->validate(['name' => 'required', 'name_en' => 'nullable|string|max:255', 'description' => 'nullable', 'is_fresh' => 'sometimes|boolean']);
         $category = Category::create($d + ['slug' => $this->makeSlug($d['name'])]);
-        ActivityLogger::log('category.created', $category, ['slug' => $category->slug]);
+        ActivityLogger::log('category.created', $category, ['slug' => $category->slug, 'is_fresh' => (bool) $category->is_fresh]);
 
         return back()->with('success', 'เพิ่มหมวดหมู่เรียบร้อยแล้ว');
     }
 
     public function update(Request $r, Category $category)
     {
-        $d = $r->validate(['name' => 'required', 'name_en' => 'nullable|string|max:255', 'description' => 'nullable', 'is_active' => 'nullable']);
+        $d = $r->validate(['name' => 'required', 'name_en' => 'nullable|string|max:255', 'description' => 'nullable', 'is_active' => 'nullable', 'is_fresh' => 'sometimes|boolean']);
         $d['slug'] = $this->makeSlug($d['name'], $category->id);
         $category->update($d);
-        ActivityLogger::log('category.updated', $category, ['slug' => $category->slug]);
+        ActivityLogger::log('category.updated', $category, ['slug' => $category->slug, 'is_fresh' => (bool) $category->is_fresh]);
 
         return back()->with('success', 'อัปเดตหมวดหมู่เรียบร้อยแล้ว');
     }

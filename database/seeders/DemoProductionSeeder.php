@@ -90,7 +90,7 @@ class DemoProductionSeeder extends Seeder
                 'name'=>$cat['name'],'name_en'=>$cat['name_en'],'slug'=>$cat['slug'],
                 'description'=>'หมวดหมู่'.$cat['name'].' สำหรับทดสอบระบบสินค้า ยอดขาย และรายงาน',
                 'description_en'=>$cat['name_en'].' demo category for products, sales and reports.',
-                'is_active'=>true,'created_at'=>$now->copy()->subMonths(10-$ci),'updated_at'=>$now,
+                'is_active'=>true,'is_fresh'=>$cat['slug']==='fresh-strawberry','created_at'=>$now->copy()->subMonths(10-$ci),'updated_at'=>$now,
             ]);
             for ($i=1; $i<=9; $i++) {
                 $sku = $cat['prefix'].'-'.str_pad((string)$i,3,'0',STR_PAD_LEFT);

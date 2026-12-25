@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\ActivityLog;
+use App\Models\Cart;
 use App\Models\Setting;
 use Illuminate\Support\Facades\DB;
 
@@ -27,8 +28,8 @@ class PaymentAccount
         return array_map('strval', array_replace(array_fill_keys(array_keys(self::LABELS), ''), $saved->all()));
     }
 
-    /** @return list<string> Payment methods a customer can really use right now. */
-    public static function methods(): array
+    /** @return list<string> Payment methods this cart can really use right now. Fresh produce is never sent cash on delivery. */
+    public static function methods(?Cart $cart = null): array
     {
         $account = self::all();
         $methods = [];
@@ -38,7 +39,9 @@ class PaymentAccount
         if ($account['payment_bank_name'] !== '' && $account['payment_bank_account_number'] !== '' && $account['payment_bank_account_name'] !== '') {
             $methods[] = 'bank_transfer';
         }
-        $methods[] = 'cod';
+        if (! $cart?->hasFreshGoods()) {
+            $methods[] = 'cod';
+        }
 
         return $methods;
     }

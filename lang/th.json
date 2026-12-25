@@ -219,5 +219,9 @@
   "Keep this order number": "เก็บเลขออเดอร์นี้ไว้",
   "Track it with this number and your phone number. No account needed.": "ติดตามด้วยเลขออเดอร์และเบอร์โทร ไม่ต้องมีบัญชี",
   "Order right away. No account needed.": "สั่งได้เลย ไม่ต้องสมัครสมาชิก",
-  "Have an account? Login": "มีบัญชีแล้ว? เข้าสู่ระบบ"
+  "Have an account? Login": "มีบัญชีแล้ว? เข้าสู่ระบบ",
+  "Online ordering is not available for this cart yet": "ตะกร้านี้ยังสั่งซื้อออนไลน์ไม่ได้",
+  "Fresh produce must be paid by transfer first, and the farm has not opened online payment yet. Please contact the farm to order. Your cart is still saved.": "ของสดต้องโอนเงินก่อน แต่ไร่ยังไม่เปิดรับโอนออนไลน์ กรุณาติดต่อไร่เพื่อสั่งซื้อ สินค้าในตะกร้ายังอยู่ครบ",
+  "Fresh produce must be paid by transfer first, so cash on delivery is not available": "ของสดต้องโอนเงินก่อน จึงเก็บเงินปลายทางไม่ได้",
+  "This payment method is not open yet. Please choose another one or contact the farm.": "วิธีชำระเงินนี้ยังไม่เปิดใช้ กรุณาเลือกวิธีอื่นหรือติดต่อไร่"
 }

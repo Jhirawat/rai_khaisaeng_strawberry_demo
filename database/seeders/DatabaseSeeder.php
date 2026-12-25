@@ -56,6 +56,9 @@ class DatabaseSeeder extends Seeder
                 ['slug' => $c['slug']],
                 ['name' => $c['th'], 'name_en' => $c['en'], 'description' => 'หมวดหมู่ '.$c['th'], 'description_en' => $c['en'].' category']
             );
+            if ($cat->wasRecentlyCreated && $c['slug'] === 'strawberry-fresh') {
+                $cat->update(['is_fresh' => true]);
+            }
             for ($i = 1; $i <= 3; $i++) {
                 $p = Product::firstOrCreate(
                     ['sku' => $c['prefix'].'-'.str_pad((string) $i, 3, '0', STR_PAD_LEFT)],

@@ -22,6 +22,7 @@
                 <input name="name_en" class="form-control rounded-pill mb-3" placeholder="Fresh Strawberry">
                 <label class="form-label">รายละเอียด</label>
                 <textarea name="description" rows="3" class="form-control rounded-4 mb-3" placeholder="รายละเอียดหมวดหมู่"></textarea>
+                <div class="form-check mb-3"><input type="hidden" name="is_fresh" value="0"><input class="form-check-input" type="checkbox" id="newFresh" name="is_fresh" value="1" @checked(old('is_fresh') === '1')><label class="form-check-label fw-bold" for="newFresh">เป็นของสด</label><div class="small text-muted">ลูกค้าต้องโอนก่อน เก็บเงินปลายทางไม่ได้</div></div>
                 <button class="btn btn-danger rounded-pill w-100">เพิ่มหมวดหมู่</button>
             </form>
             <hr>
@@ -41,6 +42,7 @@
                                     <input name="name" class="form-control rounded-pill mb-2 fw-bold" value="{{$c->name}}" required>
                                     <input name="name_en" class="form-control rounded-pill mb-2" value="{{$c->name_en}}" placeholder="English name">
                                     <textarea name="description" class="form-control rounded-4" rows="2" placeholder="รายละเอียด">{{$c->description}}</textarea>
+                                    <div class="form-check mt-2"><input type="hidden" name="is_fresh" value="0"><input class="form-check-input" type="checkbox" id="fresh{{$c->id}}" name="is_fresh" value="1" @checked($c->is_fresh)><label class="form-check-label fw-bold" for="fresh{{$c->id}}">ของสด (ต้องโอนก่อน)</label></div>
                                 </form>
                             </td>
                             <td><code>{{$c->slug}}</code></td>
