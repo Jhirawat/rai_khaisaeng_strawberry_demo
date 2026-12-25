@@ -9,10 +9,4 @@
     adminBackdrop.addEventListener('click', () => body.classList.remove('admin-sidebar-open'));
   }
   document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape') body.classList.remove('admin-sidebar-open'); });
-
-  const checkoutBtn = document.querySelector('.js-place-order-btn');
-  if(checkoutBtn && window.matchMedia('(max-width: 575.98px)').matches){
-    body.classList.add('has-sticky-checkout');
-    checkoutBtn.closest('.checkout-submit-wrap')?.classList.add('sticky-mobile-checkout');
-  }
 })();

@@ -110,6 +110,7 @@ class CheckoutController extends Controller
 
         return [
             'cart' => $cart,
+            'province' => $province,
             'summary' => $summary,
             'account' => PaymentAccount::all(),
             'methods' => $methods,

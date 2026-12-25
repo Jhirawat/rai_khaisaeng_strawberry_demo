@@ -75,20 +75,6 @@ img,svg,video,canvas{max-width:100%;height:auto}
   .qty-pill{width:100%;justify-content:space-between}.qty-pill form{flex:1}.qty-pill .btn{width:100%}.qty-num{min-width:70px}
 }
 
-/* Checkout */
-@media(max-width:991.98px){
-  .checkout-summary-card,.checkout-sticky-summary{position:static!important;top:auto!important}
-}
-@media(max-width:575.98px){
-  .payment-card{padding:.85rem!important;border-radius:14px!important}
-  .payment-info img{max-width:250px!important}
-  .bank-transfer-card{padding:1rem!important}
-  .kbank-icon{width:50px!important;height:50px!important;font-size:1.45rem!important;border-radius:14px!important}
-  .bank-number{font-size:1.3rem!important;word-break:break-word}
-  .sticky-mobile-checkout{position:fixed;left:0;right:0;bottom:0;z-index:1040;background:#fff;padding:.75rem 1rem calc(.75rem + var(--mobile-safe-bottom));box-shadow:0 -10px 24px rgba(0,0,0,.12)}
-  body.has-sticky-checkout{padding-bottom:96px}
-}
-
 /* Footer */
 @media(max-width:767.98px){
   .footer-top{font-size:.9rem;padding:.7rem .85rem}

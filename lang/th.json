@@ -243,5 +243,8 @@
   "Placing your order…": "กำลังส่งคำสั่งซื้อ…",
   "This page was open too long. Please reload it and try again.": "เปิดหน้านี้ไว้นานเกินไป กรุณาโหลดหน้าใหม่แล้วลองอีกครั้ง",
   "Could not send the order. What you filled in is still here, so you can press again.": "ส่งคำสั่งซื้อไม่สำเร็จ ข้อมูลที่กรอกยังอยู่ กดอีกครั้งได้",
-  "The slip is larger than 5MB. Please choose a smaller image.": "สลิปใหญ่เกิน 5MB กรุณาเลือกรูปที่เล็กลง"
+  "The slip is larger than 5MB. Please choose a smaller image.": "สลิปใหญ่เกิน 5MB กรุณาเลือกรูปที่เล็กลง",
+  "No products are available right now.": "ตอนนี้ยังไม่มีสินค้าพร้อมขาย",
+  "Choose a province to see it": "เลือกจังหวัดก่อน",
+  "Order products": "สั่งซื้อสินค้า"
 }

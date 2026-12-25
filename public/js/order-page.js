@@ -17,10 +17,9 @@
 
   function showMethod() {
     const chosen = method();
-    const show = (id, on) => { const box = byId(id); if (box) box.style.display = on ? 'block' : 'none'; };
+    const show = (id, on) => { const box = byId(id); if (box) box.hidden = !on; };
     show('qrBox', chosen === 'qr');
     show('bankBox', chosen === 'bank_transfer');
-    show('codBox', chosen === 'cod');
     show('slipBox', chosen === 'qr' || chosen === 'bank_transfer');
   }
 
@@ -31,9 +30,10 @@
     form.querySelectorAll('.js-place-order-btn').forEach(button => { button.disabled = true; });
     const qr = byId('promptPayQr'), wait = byId('promptPayWait');
     if (qr) { qr.hidden = true; qr.removeAttribute('src'); wait.hidden = false; wait.textContent = text.textBusy; }
-    form.querySelectorAll('[data-summary-total]').forEach(total => { total.textContent = '…'; });
     status.textContent = text.textBusy;
   }
+
+  const markChosen = row => row.classList.toggle('chosen', Number(row.querySelector('[data-quantity]').value) > 0);
 
   function render(answer) {
     byId('orderSummary').innerHTML = answer.summary_html;
@@ -51,6 +51,7 @@
     });
     const badge = byId('cartBadge');
     if (badge) { badge.textContent = answer.quantity; badge.style.display = answer.quantity ? 'inline-block' : 'none'; }
+    products.querySelectorAll('[data-product]').forEach(markChosen);
     form.removeAttribute('aria-busy');
     showMethod();
   }
@@ -114,7 +115,7 @@
       const error = document.createElement('p');
       error.className = 'field-error'; error.id = 'error-' + field; error.textContent = reasons[0];
       form.querySelectorAll(`[name="${field}"]`).forEach(one => { one.setAttribute('aria-invalid', 'true'); one.setAttribute('aria-describedby', error.id); });
-      (input.type === 'radio' ? input.closest('.row') : input).after(error);
+      (input.type === 'radio' ? input.closest('[data-methods]') : input).after(error);
       return [input];
     });
     if (general.length) say(general.join(' '));
@@ -165,6 +166,7 @@
   function setQuantity(id, input, value) {
     const quantity = Math.min(Number(input.max) || 0, Math.max(0, Math.trunc(Number(value)) || 0));
     input.value = quantity;
+    markChosen(input.closest('[data-product]'));
     pending.set(id, quantity);
     refresh();
   }
@@ -204,7 +206,7 @@
   saved?.addEventListener('change', useSavedAddress);
 
   const wantsTaxInvoice = byId('needsTaxInvoice');
-  const showTaxInvoice = () => { byId('taxInvoiceBox').style.display = wantsTaxInvoice.checked ? 'flex' : 'none'; };
+  const showTaxInvoice = () => { byId('taxInvoiceBox').hidden = !wantsTaxInvoice.checked; };
   if (wantsTaxInvoice) { wantsTaxInvoice.addEventListener('change', showTaxInvoice); showTaxInvoice(); }
   showMethod();
   const errors = JSON.parse(text.errors || '{}');

@@ -193,6 +193,30 @@ class OnePageOrderTest extends TestCase
         $this->postJson(route('member.checkout.store'), [])->assertStatus(429)->assertJsonPath('message', 'กดบ่อยเกินไป กรุณารอ 1 นาทีแล้วลองใหม่');
     }
 
+    public function test_every_field_has_its_own_label_and_the_page_one_main_heading(): void
+    {
+        Setting::setValue('payment_bank_name', 'ธนาคารสมมติ');
+        Setting::setValue('payment_bank_account_number', '0000000000');
+        Setting::setValue('payment_bank_account_name', 'บัญชีสมมติ');
+        $this->choose([$this->jam->id => 1]);
+        $page = new \DOMDocument;
+        @$page->loadHTML('<?xml encoding="utf-8">'.$this->get(route('member.checkout'))->getContent());
+        $xpath = new \DOMXPath($page);
+
+        $this->assertSame(1, $xpath->query('//h1')->length);
+        foreach ($xpath->query('//form[@id="orderForm"]//*[self::input or self::select or self::textarea][not(@type="hidden")]') as $field) {
+            $id = $field->getAttribute('id');
+            $labelled = $field->getAttribute('aria-label') !== '' || ($id !== '' && $xpath->query("//label[@for='{$id}']")->length === 1) || $xpath->query('ancestor::label', $field)->length === 1;
+            $this->assertTrue($labelled, 'no label: '.$field->getAttribute('name'));
+        }
+    }
+
+    public function test_the_total_is_not_promised_before_the_shipping_fee_is_known(): void
+    {
+        $this->assertStringNotContainsString('order-total', $this->choose([$this->jam->id => 1])['summary_html']);
+        $this->assertStringContainsString('order-total', $this->choose([$this->jam->id => 1], 'เชียงใหม่')['summary_html']);
+    }
+
     private function product(string $name, float $price, bool $fresh): Product
     {
         $n = Product::count() + 1;
