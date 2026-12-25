@@ -224,5 +224,19 @@
   "Online ordering is not available for this cart yet": "Online ordering is not available for this cart yet",
   "Fresh produce must be paid by transfer first, and the farm has not opened online payment yet. Please contact the farm to order. Your cart is still saved.": "Fresh produce must be paid by transfer first, and the farm has not opened online payment yet. Please contact the farm to order. Your cart is still saved.",
   "Fresh produce must be paid by transfer first, so cash on delivery is not available": "Fresh produce must be paid by transfer first, so cash on delivery is not available",
-  "This payment method is not open yet. Please choose another one or contact the farm.": "This payment method is not open yet. Please choose another one or contact the farm."
+  "This payment method is not open yet. Please choose another one or contact the farm.": "This payment method is not open yet. Please choose another one or contact the farm.",
+  "Choose products first": "Choose products first",
+  "Choose products": "Choose products",
+  "Add other products": "Add other products",
+  "Product no longer sold": "Product no longer sold",
+  "Only :count left. Please reduce the quantity.": "Only :count left. Please reduce the quantity.",
+  "Sold out. Please remove it.": "Sold out. Please remove it.",
+  ":count left": ":count left",
+  ":product: only :count left": ":product: only :count left",
+  "Decrease": "Decrease",
+  "Increase": "Increase",
+  "Calculating the latest total…": "Calculating the latest total…",
+  "The total is up to date": "The total is up to date",
+  "Could not calculate the total.": "Could not calculate the total.",
+  "Try again": "Try again"
 }

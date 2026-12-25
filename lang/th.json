@@ -223,5 +223,19 @@
   "Online ordering is not available for this cart yet": "ตะกร้านี้ยังสั่งซื้อออนไลน์ไม่ได้",
   "Fresh produce must be paid by transfer first, and the farm has not opened online payment yet. Please contact the farm to order. Your cart is still saved.": "ของสดต้องโอนเงินก่อน แต่ไร่ยังไม่เปิดรับโอนออนไลน์ กรุณาติดต่อไร่เพื่อสั่งซื้อ สินค้าในตะกร้ายังอยู่ครบ",
   "Fresh produce must be paid by transfer first, so cash on delivery is not available": "ของสดต้องโอนเงินก่อน จึงเก็บเงินปลายทางไม่ได้",
-  "This payment method is not open yet. Please choose another one or contact the farm.": "วิธีชำระเงินนี้ยังไม่เปิดใช้ กรุณาเลือกวิธีอื่นหรือติดต่อไร่"
+  "This payment method is not open yet. Please choose another one or contact the farm.": "วิธีชำระเงินนี้ยังไม่เปิดใช้ กรุณาเลือกวิธีอื่นหรือติดต่อไร่",
+  "Choose products first": "เลือกสินค้าก่อน",
+  "Choose products": "เลือกสินค้า",
+  "Add other products": "เพิ่มสินค้าอื่น",
+  "Product no longer sold": "สินค้าเลิกขายแล้ว",
+  "Only :count left. Please reduce the quantity.": "เหลือ :count ชิ้น กรุณาลดจำนวน",
+  "Sold out. Please remove it.": "หมดแล้ว กรุณาเอาออก",
+  ":count left": "เหลือ :count ชิ้น",
+  ":product: only :count left": ":product เหลือ :count ชิ้น",
+  "Decrease": "ลดจำนวน",
+  "Increase": "เพิ่มจำนวน",
+  "Calculating the latest total…": "กำลังคำนวณยอดล่าสุด…",
+  "The total is up to date": "ยอดล่าสุดแล้ว",
+  "Could not calculate the total.": "คำนวณยอดไม่สำเร็จ",
+  "Try again": "ลองใหม่"
 }

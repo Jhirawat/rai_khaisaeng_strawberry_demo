@@ -60,6 +60,7 @@ Route::prefix('member')->name('member.')->group(function () {
     Route::delete('/cart/item/{item}', [CartController::class, 'destroy'])->name('cart.destroy');
     Route::get('/checkout', [CheckoutController::class, 'form'])->name('checkout');
     Route::get('/checkout/summary', [CheckoutController::class, 'summary'])->name('checkout.summary');
+    Route::patch('/checkout/items', [CheckoutController::class, 'updateItems'])->name('checkout.items');
     Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:guest-checkout')->name('checkout.store');
 });
 

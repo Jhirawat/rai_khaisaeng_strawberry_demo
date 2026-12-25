@@ -4,11 +4,13 @@ namespace App\Http\Controllers\Member;
 
 use App\Http\Controllers\Controller;
 use App\Models\Cart;
+use App\Models\CartItem;
 use App\Models\Inventory;
 use App\Models\InventoryLog;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Payment;
+use App\Models\Product;
 use App\Models\Setting;
 use App\Models\Shipment;
 use App\Models\ShippingAddress;
@@ -18,6 +20,7 @@ use App\Support\GuestOrders;
 use App\Support\PaymentAccount;
 use App\Support\ValidatesThaiAddress;
 use App\Support\Vat;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -30,36 +33,89 @@ class CheckoutController extends Controller
 
     public function form()
     {
-        $cart = Cart::current()?->load('items.product');
-        if (! $cart || $cart->items->isEmpty()) {
-            return redirect()->route('member.cart')->with('error', __('Your cart is empty. Please choose products before checkout.'));
-        }
-
+        $cart = (Cart::current() ?? new Cart)->load('items.product.inventory', 'items.product.images');
         $addresses = auth()->check() ? ShippingAddress::where('user_id', auth()->id())->orderByDesc('is_default')->latest()->get() : collect();
         $defaultAddress = $addresses->firstWhere('is_default', true) ?: $addresses->first();
-        $summary = $this->orderSummary($cart, optional($defaultAddress)->province);
+        $chosen = $cart->items->pluck('product_id');
+        $products = Product::with('category', 'images', 'inventory')
+            ->where('status', 'active')->whereRelation('inventory', 'quantity', '>', 0)->whereNotIn('id', $chosen)
+            ->orderBy('category_id')->orderBy('id')->get();
 
-        $account = PaymentAccount::all();
-        $methods = PaymentAccount::methods($cart);
-        $hasFreshGoods = $cart->hasFreshGoods();
-
-        return view('member.checkout', compact('cart', 'addresses', 'defaultAddress', 'summary', 'account', 'methods', 'hasFreshGoods'));
+        return view('member.checkout', $this->pageState($cart, old('province', $defaultAddress?->province), old('payment_method'))
+            + compact('addresses', 'defaultAddress', 'products'));
     }
 
     public function summary(Request $request)
     {
-        $data = $request->validate(['province' => 'nullable|string|max:100']);
-        $cart = Cart::current()?->load('items');
+        $data = $request->validate(['province' => 'nullable|string|max:100', 'payment_method' => 'nullable|string|max:20']);
 
-        if (! $cart || $cart->items->isEmpty()) {
-            return response()->json(['message' => __('Your cart is empty. Please choose products before checkout.')], 422);
+        return $this->stateResponse($data);
+    }
+
+    /** Sets quantities in the visitor's own cart; the order itself is still placed only by store(). */
+    public function updateItems(Request $request)
+    {
+        $data = $request->validate([
+            'items' => 'required|array|max:100',
+            'items.*' => 'required|integer|min:0|max:999',
+            'province' => 'nullable|string|max:100',
+            'payment_method' => 'nullable|string|max:20',
+        ]);
+        $products = Product::with('inventory')->whereIn('id', array_keys($data['items']))->get()->keyBy('id');
+        $cart = Cart::current();
+        $notice = [];
+        foreach ($data['items'] as $productId => $quantity) {
+            $product = $products->get($productId);
+            $available = $product?->status === 'active' ? (int) $product->inventory?->quantity : 0;
+            if ($product && $quantity > $available) {
+                $notice[] = __(':product: only :count left', ['product' => $product->display_name, 'count' => $available]);
+                $quantity = $available;
+            }
+            if (! $product || $quantity < 1) {
+                $cart?->items()->where('product_id', $productId)->delete();
+
+                continue;
+            }
+            $cart ??= Cart::currentOrCreate();
+            $cart->items()->updateOrCreate(['product_id' => $productId], ['quantity' => $quantity, 'price' => $product->price]);
         }
 
-        $province = $data['province'] ?? null;
-        $summary = $this->orderSummary($cart, $province);
+        return $this->stateResponse($data, implode(' · ', $notice));
+    }
 
-        // No QR until the shipping fee is known: its amount must be the order total.
-        return response()->json($summary + ['promptpay_qr' => $province ? PaymentAccount::qrFor($summary['grand_total']) : null]);
+    private function stateResponse(array $data, string $notice = '', int $status = 200): JsonResponse
+    {
+        $cart = (Cart::current() ?? new Cart)->load('items.product.inventory');
+        $state = $this->pageState($cart, $data['province'] ?? null, $data['payment_method'] ?? null);
+
+        return response()->json($state['summary'] + [
+            'promptpay_qr' => $state['qr'],
+            'can_order' => $state['canOrder'],
+            'notice' => $notice,
+            'items' => $cart->items->map(fn (CartItem $item) => ['product_id' => $item->product_id, 'quantity' => $item->quantity, 'available' => $item->available()])->values(),
+            'summary_html' => view('member._order_summary', $state)->render(),
+            'payment_html' => view('member._order_payment', $state)->render(),
+        ], $status);
+    }
+
+    /** Everything on the order page that depends on the cart, the province or the shop settings. */
+    private function pageState(Cart $cart, ?string $province, ?string $method): array
+    {
+        $summary = $this->orderSummary($cart, $province);
+        $methods = PaymentAccount::methods($cart);
+        $hasItems = $cart->items->isNotEmpty();
+
+        return [
+            'cart' => $cart,
+            'summary' => $summary,
+            'account' => PaymentAccount::all(),
+            'methods' => $methods,
+            'chosenMethod' => in_array($method, $methods, true) ? $method : ($methods[0] ?? null),
+            'hasFreshGoods' => $cart->hasFreshGoods(),
+            'canOrder' => $hasItems && $methods !== [] && $cart->items->every(fn (CartItem $item) => $item->available() >= $item->quantity),
+            // No QR until the shipping fee is known: its amount must be the order total.
+            'qr' => $province && $hasItems ? PaymentAccount::qrFor($summary['grand_total']) : null,
+        ];
     }
 
     public function store(Request $r)
@@ -130,7 +186,7 @@ class CheckoutController extends Controller
         }
 
         foreach ($cart->items as $item) {
-            $available = (int) optional($item->product->inventory)->quantity;
+            $available = $item->available();
             if ($available < $item->quantity) {
                 return response()->view('member.stock_error', [
                     'item' => $item,
