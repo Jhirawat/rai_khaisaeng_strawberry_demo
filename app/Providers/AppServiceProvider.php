@@ -28,7 +28,9 @@ class AppServiceProvider extends ServiceProvider
 
         Event::listen(fn (Login $event) => $event->user instanceof User ? Cart::moveGuestCartTo($event->user) : null);
         RateLimiter::for('guest-checkout', fn (Request $request) => $request->user() ? Limit::none() : Limit::perMinute(10)->by($request->ip())
-            ->response(fn () => back()->withInput()->with('error', 'กดบ่อยเกินไป กรุณารอ 1 นาทีแล้วลองใหม่')));
+            ->response(fn (Request $request) => $request->expectsJson()
+                ? response()->json(['message' => 'กดบ่อยเกินไป กรุณารอ 1 นาทีแล้วลองใหม่'], 429)
+                : back()->withInput($request->except('slip'))->with('error', 'กดบ่อยเกินไป กรุณารอ 1 นาทีแล้วลองใหม่')));
 
         if (class_exists(\SocialiteProviders\Manager\SocialiteWasCalled::class)
             && class_exists(\SocialiteProviders\Line\Provider::class)) {

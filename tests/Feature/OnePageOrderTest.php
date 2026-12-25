@@ -165,6 +165,34 @@ class OnePageOrderTest extends TestCase
         $this->assertSame([$first, 1, 9], [$second, Order::count(), $this->jam->inventory->fresh()->quantity]);
     }
 
+    public function test_every_wrong_field_is_answered_with_its_reason_and_nothing_is_ordered(): void
+    {
+        $seen = $this->choose([$this->jam->id => 1], 'เชียงใหม่');
+        $errors = $this->postJson(route('member.checkout.store'), ['cart_key' => $seen['cart_key'], 'recipient_name' => '', 'phone' => '12', 'province' => 'เชียงใหม่', 'payment_method' => 'qr'])
+            ->assertStatus(422)->json('errors');
+        foreach (['recipient_name', 'phone', 'address', 'district', 'subdistrict', 'postal_code', 'slip'] as $field) {
+            $this->assertNotEmpty($errors[$field][0] ?? null, $field);
+        }
+        $this->assertSame([0, 1], [Order::count(), CartItem::sole()->quantity]);
+    }
+
+    public function test_without_scripts_the_page_comes_back_with_the_answers_and_the_reasons(): void
+    {
+        $this->choose([$this->jam->id => 1]);
+        $this->from(route('member.checkout'))->followingRedirects()
+            ->post(route('member.checkout.store'), $this->form(['phone' => '12', 'address' => '77 ถนนที่กรอกไว้', 'payment_method' => 'qr']))
+            ->assertOk()->assertSee('77 ถนนที่กรอกไว้')->assertSee('data-value="ศรีภูมิ"', false)
+            ->assertSee('เบอร์โทรต้องเป็นตัวเลขเท่านั้น 9-10 หลัก')->assertSee('data-errors=', false);
+    }
+
+    public function test_pressing_too_often_is_answered_without_leaving_the_page(): void
+    {
+        for ($i = 0; $i < 10; $i++) {
+            $this->postJson(route('member.checkout.store'), []);
+        }
+        $this->postJson(route('member.checkout.store'), [])->assertStatus(429)->assertJsonPath('message', 'กดบ่อยเกินไป กรุณารอ 1 นาทีแล้วลองใหม่');
+    }
+
     private function product(string $name, float $price, bool $fresh): Product
     {
         $n = Product::count() + 1;

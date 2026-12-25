@@ -240,5 +240,9 @@
   "Could not calculate the total.": "Could not calculate the total.",
   "Try again": "Try again",
   "Your items or total changed. The new total is ฿:total. Please check it and place the order again.": "Your items or total changed. The new total is ฿:total. Please check it and place the order again.",
-  "If you have already transferred, contact the farm before paying more.": "If you have already transferred, contact the farm before paying more."
+  "If you have already transferred, contact the farm before paying more.": "If you have already transferred, contact the farm before paying more.",
+  "Placing your order…": "Placing your order…",
+  "This page was open too long. Please reload it and try again.": "This page was open too long. Please reload it and try again.",
+  "Could not send the order. What you filled in is still here, so you can press again.": "Could not send the order. What you filled in is still here, so you can press again.",
+  "The slip is larger than 5MB. Please choose a smaller image.": "The slip is larger than 5MB. Please choose a smaller image."
 }

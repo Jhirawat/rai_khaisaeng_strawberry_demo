@@ -94,7 +94,7 @@ class CheckoutController extends Controller
             'notice' => $notice,
             'message' => $notice,
             'cart_key' => $state['cartKey'],
-            'items' => $cart->items->map(fn (CartItem $item) => ['product_id' => $item->product_id, 'quantity' => $item->quantity, 'available' => $item->available()])->values(),
+            'items' => $cart->items->map(fn (CartItem $item) => ['product_id' => $item->product_id, 'quantity' => $item->quantity, 'available' => $item->available(), 'price_text' => '฿'.number_format($item->price, 2).' · '.__(':count left', ['count' => $item->available()])])->values(),
             'summary_html' => view('member._order_summary', $state)->render(),
             'payment_html' => view('member._order_payment', $state)->render(),
         ], $status);
