@@ -485,8 +485,8 @@ class PaymentWorkflowTest extends TestCase
         $this->assertSame('300.00', $order->subtotal);
         $this->assertSame('50.00', $order->shipping_fee);
         $this->assertSame('350.00', $order->total);
-        $this->assertSame('19.63', $order->vat_amount);
-        $this->assertSame('280.37', $order->before_vat_amount);
+        $this->assertSame('0.00', $order->vat_amount);
+        $this->assertSame('300.00', $order->before_vat_amount);
         $this->assertSame('0.00', $order->withholding_tax_amount);
         $this->assertSame('cod', $order->payment->method);
         $this->assertSame('pending', $order->payment->status);

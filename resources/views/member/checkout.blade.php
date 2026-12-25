@@ -4,10 +4,10 @@
     $subtotal = $summary['subtotal'] ?? $cart->items->sum(fn($i)=>$i->price*$i->quantity);
     $shipping = $summary['shipping'] ?? 50;
     $total = $summary['grand_total'] ?? ($subtotal+$shipping);
-    $beforeVat = $summary['before_vat'] ?? round($total/1.07,2);
-    $vat = $summary['vat'] ?? round($total-$beforeVat,2);
-    $withholding = $summary['withholding'] ?? 0;
-    $vatRate = $summary['vat_rate'] ?? 7;
+    $beforeVat = $summary['before_vat'];
+    $vat = $summary['vat'];
+    $withholding = $summary['withholding'];
+    $vatRate = $summary['vat_rate'];
     $shippingNote = $summary['shipping_note'] ?? 'เชียงใหม่ 50 / ต่างจังหวัด 100 / มากกว่า 10 ชิ้น +50';
     if(app()->getLocale()==='en'){
         $shippingNote = str_replace(['เชียงใหม่ 50 / ต่างจังหวัด 100 / มากกว่า 10 ชิ้น +50','เชียงใหม่ 50 บาท','ต่างจังหวัด 100 บาท','มากกว่า 10 ชิ้น +50 บาท'], ['Chiang Mai 50 / Other provinces 100 / More than 10 items +50','Chiang Mai 50 THB','Other provinces 100 THB','More than 10 items +50 THB'], $shippingNote);
@@ -64,6 +64,7 @@
                     </div>
                 </div>
 
+                @if($vatRate > 0)
                 <div class="bg-white rounded-4 shadow-sm p-4 mb-4">
                     <h5 class="fw-bold mb-3"><i class="bi bi-file-earmark-text me-2 text-danger"></i>{{__('Tax Invoice Information')}}</h5>
                     <div class="form-check form-switch mb-3">
@@ -76,6 +77,7 @@
                         <div class="col-12"><label class="form-label">{{__('Tax Invoice Address')}}</label><textarea class="form-control rounded-4" name="customer_tax_address" rows="3" placeholder="{{__('Address for tax invoice')}}">{{old('customer_tax_address')}}</textarea><div class="form-text">{{__('If left blank, the shipping address will be used on the receipt.')}}</div></div>
                     </div>
                 </div>
+                @endif
                 <div class="bg-white rounded-4 shadow-sm p-4">
                     <h5 class="fw-bold mb-3"><i class="bi bi-credit-card me-2 text-danger"></i>{{__('Payment Method')}}</h5>
                     @php($chosenMethod = in_array(old('payment_method'), $methods, true) ? old('payment_method') : $methods[0])
@@ -110,11 +112,14 @@
                 <div class="bg-white rounded-4 shadow-sm p-4 sticky-top checkout-summary-card" style="top:100px">
                     <h5 class="fw-bold mb-3"><i class="bi bi-basket me-2 text-danger"></i>{{__('Order Items')}}</h5>
                     <div class="table-responsive"><table class="table align-middle"><thead class="table-light"><tr><th>{{__('Product')}}</th><th class="text-center">{{__('Quantity')}}</th><th class="text-end">{{__('Total')}}</th></tr></thead><tbody>@foreach($cart->items as $i)<tr><td><b>{{$i->product->display_name}}</b><div class="small text-muted">฿{{number_format($i->price,2)}} / {{__('pieces')}}</div></td><td class="text-center">{{$i->quantity}}</td><td class="text-end text-danger fw-bold">฿{{number_format($i->price*$i->quantity,2)}}</td></tr>@endforeach</tbody></table></div>
+                    @if($vatRate > 0)
                     <div class="d-flex justify-content-between"><span>ราคาก่อน VAT</span><span data-summary-before-vat>฿{{number_format($beforeVat,2)}}</span></div>
                     <div class="d-flex justify-content-between mt-1"><span>VAT {{$vatRate}}%</span><span data-summary-vat>฿{{number_format($vat,2)}}</span></div>
+                    @endif
                     <div class="d-flex justify-content-between mt-2"><span class="fw-bold">ราคารวมสินค้า</span><b data-summary-subtotal>฿{{number_format($subtotal,2)}}</b></div><hr>
                     <div class="d-flex justify-content-between mt-2"><span>{{__('Shipping Fee')}}<div class="small text-muted" data-summary-shipping-note>{{$shippingNote}}</div></span><b data-summary-shipping>฿{{number_format($shipping,2)}}</b></div>
-                    <div class="d-flex justify-content-between mt-1"><span>{{__('Withholding Tax')}}</span><span data-summary-withholding>฿{{number_format($withholding,2)}}</span></div><hr>
+                    @if($withholding > 0)<div class="d-flex justify-content-between mt-1"><span>{{__('Withholding Tax')}}</span><span data-summary-withholding>฿{{number_format($withholding,2)}}</span></div>@endif
+                    <hr>
                     <div class="d-flex justify-content-between fs-5"><span class="fw-bold">{{__('Grand Total')}}</span><b class="text-danger" data-summary-total>฿{{number_format($total,2)}}</b></div>
                     <div class="small text-muted mt-2" id="summaryStatus" role="status" aria-live="polite"></div>
                     <div class="checkout-submit-wrap"><button class="btn btn-brand btn-lg rounded-pill w-100 mt-4 js-place-order-btn"><i class="bi bi-check2-circle"></i> {{__('Place Order')}}</button></div>

@@ -17,6 +17,7 @@ use App\Services\SlipOcrService;
 use App\Support\GuestOrders;
 use App\Support\PaymentAccount;
 use App\Support\ValidatesThaiAddress;
+use App\Support\Vat;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -62,6 +63,13 @@ class CheckoutController extends Controller
 
     public function store(Request $r)
     {
+        if (Vat::rate() <= 0) {
+            // No tax invoice without VAT registration, even from a page opened before VAT was turned off.
+            foreach (['needs_tax_invoice', 'customer_tax_id', 'customer_tax_name', 'customer_tax_address'] as $field) {
+                $r->offsetUnset($field);
+            }
+        }
+
         $d = $r->validate([
             'recipient_name' => 'required|string|max:255',
             'phone' => ['required', 'regex:/^[0-9]{9,10}$/'],
@@ -193,6 +201,7 @@ class CheckoutController extends Controller
                 'subtotal' => $summary['subtotal'],
                 'shipping_fee' => $summary['shipping'],
                 'vat_amount' => $summary['vat'],
+                'vat_rate' => $summary['vat_rate'] > 0 ? $summary['vat_rate'] : null,
                 'before_vat_amount' => $summary['before_vat'],
                 'withholding_tax_amount' => $summary['withholding'],
                 'shipping_rule_note' => $summary['shipping_note'],
@@ -268,7 +277,7 @@ class CheckoutController extends Controller
         $shipping = $this->shippingFee($province, $qty);
         // ราคาสินค้าเป็นราคาที่รวม VAT แล้ว ส่วนค่าจัดส่งบวกแยกทีหลัง
         $grand = $subtotal + $shipping;
-        $vatRate = (float) Setting::getValue('vat_rate', '7');
+        $vatRate = Vat::rate();
         $withholdingRate = (float) Setting::getValue('withholding_tax_rate', '0');
         $beforeVat = $vatRate > 0 ? round($subtotal / (1 + ($vatRate / 100)), 2) : $subtotal;
         $vat = round($subtotal - $beforeVat, 2);

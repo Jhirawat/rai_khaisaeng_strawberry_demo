@@ -6,9 +6,8 @@ $customerEmail = $order->user->email ?? '-';
 $customerAddress = $order->customer_tax_address ?: trim(($address['address'] ?? '').' '.($address['subdistrict'] ?? '').' '.($address['district'] ?? '').' '.($address['province'] ?? '').' '.($address['postal_code'] ?? ''));
 $phones = collect([$company['company_phone_1'] ?? null,$company['company_phone_2'] ?? null,$company['company_phone_3'] ?? null])->filter()->implode(', ');
 $paymentMethod = ['qr'=>'QR Code','bank_transfer'=>'โอนธนาคาร','cod'=>'เก็บเงินปลายทาง'][$order->payment->method ?? ''] ?? '-';
-$vatRate = (float)($company['vat_rate'] ?? 7) ?: 7;
-$beforeVat = (float)($order->before_vat_amount ?: round(max(($order->subtotal ?? $order->total - $order->shipping_fee),0) / (1 + ($vatRate/100)), 2));
-$vatAmount = (float)($order->vat_amount ?: round(max(($order->subtotal ?? $order->total - $order->shipping_fee),0) - $beforeVat, 2));
+$hasVat = $order->hasVat();
+$vatRate = (float)$order->vat_rate;
 $withholding = (float)($order->withholding_tax_amount ?: 0);
 $netPay = (float)$order->total - $withholding;
 $isEn = app()->getLocale() === 'en';
@@ -33,7 +32,7 @@ $logoSrc = file_exists($logoPath) ? 'data:image/png;base64,'.base64_encode(file_
             </div>
         </div>
         <div class="doc-right-panel">
-            <div class="doc-title-v2 single-line-title">ใบเสร็จรับเงิน/ใบกำกับภาษี</div>
+            <div class="doc-title-v2 single-line-title">{{$hasVat ? 'ใบเสร็จรับเงิน/ใบกำกับภาษี' : 'ใบเสร็จรับเงิน'}}</div>
             <div class="doc-info-v2">
             <div><b>เลขที่เอกสาร :</b> {{$receiptNo}}</div>
             <div><b>วันที่ออก :</b> {{optional($order->updated_at ?? $order->created_at)->format('d/m/Y H:i')}}</div>
@@ -49,7 +48,7 @@ $logoSrc = file_exists($logoPath) ? 'data:image/png;base64,'.base64_encode(file_
             <div><b>ชื่อ:</b> {{$customerName}}</div>
             <div><b>โทร:</b> {{$customerPhone}}</div>
             <div><b>Email:</b> {{$customerEmail}}</div>
-            <div><b>เลขผู้เสียภาษี:</b> {{$order->needs_tax_invoice ? ($order->customer_tax_id ?: '-') : '-'}}</div>
+            @if($hasVat)<div><b>เลขผู้เสียภาษี:</b> {{$order->needs_tax_invoice ? ($order->customer_tax_id ?: '-') : '-'}}</div>@endif
         </div>
         <div><b>ที่อยู่:</b> {{$customerAddress ?: '-'}}</div>
     </div>
@@ -63,8 +62,8 @@ $logoSrc = file_exists($logoPath) ? 'data:image/png;base64,'.base64_encode(file_
                 <th style="width:9%">จำนวน</th>
                 <th style="width:12%">ราคา</th>
                 <th style="width:10%">ส่วนลด</th>
-                <th style="width:8%">VAT</th>
-                <th style="width:14%">มูลค่ารวมภาษี</th>
+                @if($hasVat)<th style="width:8%">VAT</th>@endif
+                <th style="width:14%">{{$hasVat ? 'มูลค่ารวมภาษี' : 'รวม'}}</th>
             </tr>
         </thead>
         <tbody>
@@ -76,7 +75,7 @@ $logoSrc = file_exists($logoPath) ? 'data:image/png;base64,'.base64_encode(file_
                 <td class="center">{{$item->quantity}}</td>
                 <td class="right">{{number_format($item->price,2)}}</td>
                 <td class="right">0.00</td>
-                <td class="center">{{$vatRate}}%</td>
+                @if($hasVat)<td class="center">{{$vatRate}}%</td>@endif
                 <td class="right">{{number_format($item->total,2)}}</td>
             </tr>
             @endforeach
@@ -88,10 +87,12 @@ $logoSrc = file_exists($logoPath) ? 'data:image/png;base64,'.base64_encode(file_
             <h3>🧾 สรุป</h3>
             <div class="summary-row"><b>เงินมัดจำ</b><span>0.00 บาท</span></div>
             <div class="summary-row"><b>ส่วนลดรวม</b><span>0.00 บาท</span></div>
-            <div class="summary-row"><b>มูลค่าที่คำนวณภาษี {{$vatRate}}%</b><span>{{number_format($beforeVat,2)}} บาท</span></div>
-            <div class="summary-row"><b>ภาษีมูลค่าเพิ่ม {{$vatRate}}%</b><span>{{number_format($vatAmount,2)}} บาท</span></div>
+            @if($hasVat)
+            <div class="summary-row"><b>มูลค่าที่คำนวณภาษี {{$vatRate}}%</b><span>{{number_format($order->before_vat_amount,2)}} บาท</span></div>
+            <div class="summary-row"><b>ภาษีมูลค่าเพิ่ม {{$vatRate}}%</b><span>{{number_format($order->vat_amount,2)}} บาท</span></div>
+            @endif
             <div class="summary-row"><b>ค่าจัดส่ง</b><span>{{number_format($order->shipping_fee,2)}} บาท</span></div>
-            <div class="summary-row"><b>ภาษีหัก ณ ที่จ่าย</b><span>{{number_format($withholding,2)}} บาท</span></div>
+            @if($withholding > 0)<div class="summary-row"><b>ภาษีหัก ณ ที่จ่าย</b><span>{{number_format($withholding,2)}} บาท</span></div>@endif
             <div class="summary-row total-line"><b>จำนวนเงินทั้งสิ้น</b><span>{{number_format($order->total,2)}} บาท</span></div>
             <div class="text-baht">{{number_format($netPay,2)}} บาทถ้วน</div>
         </div>
@@ -99,7 +100,7 @@ $logoSrc = file_exists($logoPath) ? 'data:image/png;base64,'.base64_encode(file_
             <div class="label">จำนวนเงินทั้งสิ้น</div>
             <div class="amount">{{number_format($order->total,2)}} <span>บาท</span></div>
             <hr>
-            <div class="summary-row"><b>จำนวนเงินที่ลูกค้า ณ ที่จ่าย</b><span>{{number_format($withholding,2)}} บาท</span></div>
+            @if($withholding > 0)<div class="summary-row"><b>จำนวนเงินที่ลูกค้าหัก ณ ที่จ่าย</b><span>{{number_format($withholding,2)}} บาท</span></div>@endif
             <div class="summary-row pay-line"><b>จำนวนเงินที่ชำระ</b><span>{{number_format($netPay,2)}} บาท</span></div>
         </div>
     </div>

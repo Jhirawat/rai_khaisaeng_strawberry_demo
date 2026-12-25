@@ -8,7 +8,7 @@ use Illuminate\Support\Str;
 class Order extends Model
 {
     protected $fillable = [
-        'user_id', 'guest_token', 'guest_name', 'guest_phone', 'order_number', 'status', 'payment_status', 'subtotal', 'shipping_fee', 'vat_amount', 'before_vat_amount', 'withholding_tax_amount', 'shipping_rule_note', 'total', 'shipping_address_snapshot', 'needs_tax_invoice', 'customer_tax_id', 'customer_tax_name', 'customer_tax_address', 'expires_at', 'ordered_at', 'cancelled_at', 'stock_returned_at',
+        'user_id', 'guest_token', 'guest_name', 'guest_phone', 'order_number', 'status', 'payment_status', 'subtotal', 'shipping_fee', 'vat_amount', 'vat_rate', 'before_vat_amount', 'withholding_tax_amount', 'shipping_rule_note', 'total', 'shipping_address_snapshot', 'needs_tax_invoice', 'customer_tax_id', 'customer_tax_name', 'customer_tax_address', 'expires_at', 'ordered_at', 'cancelled_at', 'stock_returned_at',
     ];
 
     protected $hidden = ['guest_token'];
@@ -21,6 +21,7 @@ class Order extends Model
         'subtotal' => 'decimal:2',
         'shipping_fee' => 'decimal:2',
         'vat_amount' => 'decimal:2',
+        'vat_rate' => 'decimal:2',
         'before_vat_amount' => 'decimal:2',
         'withholding_tax_amount' => 'decimal:2',
         'total' => 'decimal:2',
@@ -58,6 +59,12 @@ class Order extends Model
     public function shipment()
     {
         return $this->hasOne(Shipment::class);
+    }
+
+    /** As recorded when the order was placed, never from the current setting. */
+    public function hasVat(): bool
+    {
+        return $this->vat_rate !== null;
     }
 
     public function canIssueReceipt(): bool

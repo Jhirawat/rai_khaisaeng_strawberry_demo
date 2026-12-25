@@ -7,8 +7,10 @@ use App\Models\Setting;
 use App\Support\ActivityLogger;
 use App\Support\PaymentAccount;
 use App\Support\PromptPayQr;
+use App\Support\Vat;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 
 class CompanySettingsController extends Controller
 {
@@ -46,7 +48,7 @@ class CompanySettingsController extends Controller
             $settings[$key] = Setting::getValue($key, $default);
         }
 
-        return view('admin.settings.company', ['settings' => $settings, 'account' => PaymentAccount::all()]);
+        return view('admin.settings.company', ['settings' => $settings, 'account' => PaymentAccount::all(), 'vatRegistered' => Setting::getValue('vat_registered', '0') === '1']);
     }
 
     public function updatePayment(Request $request)
@@ -87,6 +89,7 @@ class CompanySettingsController extends Controller
         }
         $rules['company_email'] = ['nullable', 'email', 'max:255'];
         $rules['company_tax_id'] = ['nullable', 'string', 'max:20'];
+        $rules['vat_registered'] = ['sometimes', 'boolean'];
         $rules['company_map_url'] = ['nullable', 'url:http,https', 'max:2048'];
         foreach (['social_facebook_url', 'social_youtube_url', 'social_line_url'] as $urlField) {
             $rules[$urlField] = ['nullable', 'string', 'max:2048', function (string $attribute, mixed $value, \Closure $fail) {
@@ -100,6 +103,14 @@ class CompanySettingsController extends Controller
             }];
         }
         $data = $request->validate($rules);
+        $vatOn = $request->has('vat_registered') ? $request->boolean('vat_registered') : Setting::getValue('vat_registered', '0') === '1';
+        $taxId = $request->exists('company_tax_id') ? $request->input('company_tax_id') : Setting::getValue('company_tax_id', '');
+        if ($vatOn && ! Vat::isValidTaxId((string) $taxId)) {
+            throw ValidationException::withMessages(['company_tax_id' => 'เปิด VAT ได้เมื่อกรอกเลขประจำตัวผู้เสียภาษี 13 หลักที่ถูกต้องแล้ว']);
+        }
+        if ($request->has('vat_registered')) {
+            Setting::setValue('vat_registered', $vatOn ? '1' : '0');
+        }
         foreach ($this->fields as $key => $default) {
             if (! str_ends_with($key, '_file')) {
                 // Contact details may be cleared on purpose; a field left out of the request is never touched.
@@ -126,7 +137,7 @@ class CompanySettingsController extends Controller
                 Setting::setValue($settingKey, 'storage/'.$path);
             }
         }
-        ActivityLogger::log('settings.company_updated', null, ['updated_fields' => array_keys($data)]);
+        ActivityLogger::log('settings.company_updated', null, ['updated_fields' => array_keys($data), 'vat_registered' => $vatOn]);
 
         return back()->with('success', 'บันทึกข้อมูลร้านค้าและโลโก้เรียบร้อยแล้ว');
     }

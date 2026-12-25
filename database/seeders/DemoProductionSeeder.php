@@ -158,8 +158,8 @@ class DemoProductionSeeder extends Seeder
             }
             $shipping = ($i % 6 === 0) ? 100 : 50;
             if ($itemCount >= 4) $shipping += 50;
-            $beforeVat = round(($subtotal + $shipping) / 1.07, 2);
-            $vat = round(($subtotal + $shipping) - $beforeVat, 2);
+            $beforeVat = $subtotal + $shipping;
+            $vat = 0;
             $withholding = ($i % 25 === 0) ? round($beforeVat * 0.03, 2) : 0;
             $total = round($subtotal + $shipping - $withholding, 2);
             $orderId = DB::table('orders')->insertGetId([
