@@ -102,6 +102,69 @@ class OnePageOrderTest extends TestCase
         $this->actingAs($member)->get(route('member.checkout'))->assertOk()->assertSee('savedAddressSelect', false)->assertSee('ผู้รับประจำสมมติ');
     }
 
+    public function test_a_price_changed_after_the_page_was_shown_must_be_confirmed_first(): void
+    {
+        $seen = $this->choose([$this->jam->id => 2], 'เชียงใหม่');
+        $this->jam->update(['price' => 130]);
+
+        $answer = $this->postJson(route('member.checkout.store'), $this->form(['cart_key' => $seen['cart_key']]))->assertStatus(409)->json();
+        $this->assertStringContainsString('310.00', $answer['message']);
+        $this->assertEquals(310, $answer['grand_total']);
+        $this->assertSame([0, 10], [Order::count(), $this->jam->inventory->fresh()->quantity]);
+
+        $this->postJson(route('member.checkout.store'), $this->form(['cart_key' => $answer['cart_key']]))->assertOk()->assertJsonStructure(['redirect']);
+        $this->assertEquals([310, 130], [Order::sole()->total, Order::sole()->items->sole()->price]);
+    }
+
+    public function test_an_order_from_a_page_without_the_key_is_also_asked_when_the_price_changed(): void
+    {
+        $this->choose([$this->jam->id => 2]);
+        $this->jam->update(['price' => 130]);
+
+        $this->from(route('member.checkout'))->post(route('member.checkout.store'), $this->form())
+            ->assertRedirect(route('member.checkout'))->assertSessionHasErrors('total')->assertSessionHasInput('address', '1 ถนนสมมติ');
+        $this->assertSame(0, Order::count());
+        $this->post(route('member.checkout.store'), $this->form())->assertSessionHasNoErrors();
+        $this->assertSame('310.00', Order::sole()->total);
+    }
+
+    public function test_items_changed_in_another_tab_must_be_confirmed_even_at_the_same_total(): void
+    {
+        $twin = $this->product('แยมอีกแบบสมมติ', 100, false);
+        $seen = $this->choose([$this->jam->id => 1], 'เชียงใหม่');
+        $this->choose([$this->jam->id => 0, $twin->id => 1], 'เชียงใหม่');
+
+        $this->postJson(route('member.checkout.store'), $this->form(['cart_key' => $seen['cart_key']]))->assertStatus(409);
+        $this->assertSame(0, Order::count());
+    }
+
+    public function test_stock_that_ran_low_is_explained_before_ordering(): void
+    {
+        $seen = $this->choose([$this->jam->id => 5], 'เชียงใหม่');
+        $this->jam->inventory->update(['quantity' => 3]);
+
+        $answer = $this->postJson(route('member.checkout.store'), $this->form(['cart_key' => $seen['cart_key']]))->assertStatus(409)->json();
+        $this->assertFalse($answer['can_order']);
+        $this->assertNull($answer['promptpay_qr']);
+        $this->assertStringContainsString('เหลือ 3', $answer['message']);
+        $this->assertSame(0, Order::count());
+    }
+
+    public function test_the_client_can_never_set_the_amount(): void
+    {
+        $seen = $this->choose([$this->jam->id => 1], 'เชียงใหม่');
+        $this->postJson(route('member.checkout.store'), $this->form(['cart_key' => $seen['cart_key'], 'grand_total' => 1, 'price' => 1]))->assertOk();
+        $this->assertSame('150.00', Order::sole()->total);
+    }
+
+    public function test_pressing_order_twice_gives_one_order(): void
+    {
+        $seen = $this->choose([$this->jam->id => 1], 'เชียงใหม่');
+        $first = $this->postJson(route('member.checkout.store'), $this->form(['cart_key' => $seen['cart_key']]))->assertOk()->json('redirect');
+        $second = $this->postJson(route('member.checkout.store'), $this->form(['cart_key' => $seen['cart_key']]))->assertOk()->json('redirect');
+        $this->assertSame([$first, 1, 9], [$second, Order::count(), $this->jam->inventory->fresh()->quantity]);
+    }
+
     private function product(string $name, float $price, bool $fresh): Product
     {
         $n = Product::count() + 1;

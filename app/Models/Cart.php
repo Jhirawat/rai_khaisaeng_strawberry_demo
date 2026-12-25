@@ -57,6 +57,20 @@ class Cart extends Model
         return $this->is(static::current());
     }
 
+    /** Prices follow the shop, not the day the item was picked. True when any price moved. */
+    public function useCurrentPrices(): bool
+    {
+        $changed = false;
+        foreach ($this->items as $item) {
+            if ($item->product && (float) $item->price !== (float) $item->product->price) {
+                $item->update(['price' => $item->product->price]);
+                $changed = true;
+            }
+        }
+
+        return $changed;
+    }
+
     /** Keeps what a visitor picked before signing in. */
     public static function moveGuestCartTo(User $user): void
     {

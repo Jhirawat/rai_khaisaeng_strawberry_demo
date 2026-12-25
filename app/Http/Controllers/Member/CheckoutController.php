@@ -92,6 +92,8 @@ class CheckoutController extends Controller
             'promptpay_qr' => $state['qr'],
             'can_order' => $state['canOrder'],
             'notice' => $notice,
+            'message' => $notice,
+            'cart_key' => $state['cartKey'],
             'items' => $cart->items->map(fn (CartItem $item) => ['product_id' => $item->product_id, 'quantity' => $item->quantity, 'available' => $item->available()])->values(),
             'summary_html' => view('member._order_summary', $state)->render(),
             'payment_html' => view('member._order_payment', $state)->render(),
@@ -101,9 +103,10 @@ class CheckoutController extends Controller
     /** Everything on the order page that depends on the cart, the province or the shop settings. */
     private function pageState(Cart $cart, ?string $province, ?string $method): array
     {
+        $cart->useCurrentPrices();
         $summary = $this->orderSummary($cart, $province);
         $methods = PaymentAccount::methods($cart);
-        $hasItems = $cart->items->isNotEmpty();
+        $canOrder = $cart->items->isNotEmpty() && $methods !== [] && $cart->items->every(fn (CartItem $item) => $item->available() >= $item->quantity);
 
         return [
             'cart' => $cart,
@@ -112,13 +115,23 @@ class CheckoutController extends Controller
             'methods' => $methods,
             'chosenMethod' => in_array($method, $methods, true) ? $method : ($methods[0] ?? null),
             'hasFreshGoods' => $cart->hasFreshGoods(),
-            'canOrder' => $hasItems && $methods !== [] && $cart->items->every(fn (CartItem $item) => $item->available() >= $item->quantity),
+            'canOrder' => $canOrder,
+            'cartKey' => $this->cartKey($cart, $summary),
             // No QR until the shipping fee is known: its amount must be the order total.
-            'qr' => $province && $hasItems ? PaymentAccount::qrFor($summary['grand_total']) : null,
+            'qr' => $province && $canOrder ? PaymentAccount::qrFor($summary['grand_total']) : null,
         ];
     }
 
     public function store(Request $r)
+    {
+        $response = $this->placeOrder($r);
+
+        return $r->expectsJson() && $response instanceof RedirectResponse
+            ? response()->json(['redirect' => $response->getTargetUrl()])
+            : $response;
+    }
+
+    private function placeOrder(Request $r)
     {
         if (Vat::rate() <= 0) {
             // No tax invoice without VAT registration, even from a page opened before VAT was turned off.
@@ -188,12 +201,7 @@ class CheckoutController extends Controller
         foreach ($cart->items as $item) {
             $available = $item->available();
             if ($available < $item->quantity) {
-                return response()->view('member.stock_error', [
-                    'item' => $item,
-                    'product' => $item->product,
-                    'available' => $available,
-                    'requested' => $item->quantity,
-                ], 200);
+                return $this->notEnoughStock($r, $item, $available);
             }
         }
 
@@ -235,24 +243,21 @@ class CheckoutController extends Controller
                 $inventory = Inventory::where('product_id', $item->product_id)->lockForUpdate()->first();
                 $available = (int) optional($inventory)->quantity;
                 if (! $item->product || $item->product->status !== 'active') {
-                    return response()->view('member.stock_error', [
-                        'item' => $item,
-                        'product' => $item->product,
-                        'available' => 0,
-                        'requested' => $item->quantity,
-                    ], 200);
+                    $available = 0;
                 }
                 if ($item->quantity < 1 || $item->quantity > 999 || $available < $item->quantity) {
-                    return response()->view('member.stock_error', [
-                        'item' => $item,
-                        'product' => $item->product,
-                        'available' => $available,
-                        'requested' => $item->quantity,
-                    ], 200);
+                    return $this->notEnoughStock($r, $item, $available);
                 }
             }
 
+            $repriced = $cart->useCurrentPrices();
             $summary = $this->orderSummary($cart, $d['province'] ?? null);
+            $seen = $r->input('cart_key');
+            if ($seen === null ? $repriced : $seen !== $this->cartKey($cart, $summary)) {
+                // Returned, not thrown: the current prices stay saved for the customer to look at.
+                return $this->askAgain($r, 'total', __('Your items or total changed. The new total is ฿:total. Please check it and place the order again.', ['total' => number_format($summary['grand_total'], 2)])
+                    .($r->hasFile('slip') ? ' '.__('If you have already transferred, contact the farm before paying more.') : ''));
+            }
             $isCashOnDelivery = $d['payment_method'] === 'cod';
 
             $order = Order::create([
@@ -326,6 +331,29 @@ class CheckoutController extends Controller
         });
 
         return $userId ? $place() : GuestOrders::onePerPhone($d['phone'], $place);
+    }
+
+    /** Nothing was ordered: show the current items and total, and let the customer decide. */
+    private function askAgain(Request $r, string $field, string $message)
+    {
+        return $r->expectsJson()
+            ? $this->stateResponse($r->only('province', 'payment_method'), $message, 409)
+            : redirect()->route('member.checkout')->withInput($r->except('slip', 'cart_key'))->withErrors([$field => $message]);
+    }
+
+    private function notEnoughStock(Request $r, CartItem $item, int $available)
+    {
+        return $r->expectsJson()
+            ? $this->askAgain($r, 'items', __(':product: only :count left', ['product' => $item->product?->display_name ?? __('Product no longer sold'), 'count' => $available]))
+            : response()->view('member.stock_error', ['item' => $item, 'product' => $item->product, 'available' => $available, 'requested' => $item->quantity]);
+    }
+
+    /** Stands for exactly the items, prices and total a customer was shown. */
+    private function cartKey(Cart $cart, array $summary): string
+    {
+        $lines = $cart->items->sortBy('product_id')->map(fn (CartItem $item) => $item->product_id.'x'.$item->quantity.'@'.number_format($item->price, 2, '.', ''));
+
+        return sha1($lines->implode('|').'='.number_format($summary['grand_total'], 2, '.', ''));
     }
 
     private function methodRefused(?Cart $cart, mixed $method): string

@@ -18,4 +18,4 @@
     <li class="order-total"><span>{{__('Grand Total')}}</span><b>฿{{number_format($summary['grand_total'], 2)}}</b></li>
 </ul>
 @endif
-@if($canOrder)<div class="checkout-submit-wrap sticky-mobile-checkout"><button class="btn btn-brand btn-lg w-100 js-place-order-btn">{{__('Place Order')}}</button></div>@endif
+@if($canOrder)<input type="hidden" name="cart_key" value="{{$cartKey}}"><div class="checkout-submit-wrap sticky-mobile-checkout"><button class="btn btn-brand btn-lg w-100 js-place-order-btn">{{__('Place Order')}}</button></div>@endif

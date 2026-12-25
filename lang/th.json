@@ -237,5 +237,7 @@
   "Calculating the latest total…": "กำลังคำนวณยอดล่าสุด…",
   "The total is up to date": "ยอดล่าสุดแล้ว",
   "Could not calculate the total.": "คำนวณยอดไม่สำเร็จ",
-  "Try again": "ลองใหม่"
+  "Try again": "ลองใหม่",
+  "Your items or total changed. The new total is ฿:total. Please check it and place the order again.": "รายการหรือยอดเปลี่ยน ยอดใหม่ ฿:total กรุณาตรวจแล้วกดยืนยันอีกครั้ง",
+  "If you have already transferred, contact the farm before paying more.": "ถ้าโอนเงินไปแล้ว ติดต่อไร่ก่อนโอนเพิ่ม"
 }

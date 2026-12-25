@@ -2,7 +2,7 @@
 namespace App\Http\Controllers\Member;
 use App\Http\Controllers\Controller; use App\Models\{Cart,CartItem,Product}; use Illuminate\Http\Request;
 class CartController extends Controller{
- public function index(){ $cart=(Cart::current() ?? new Cart)->load('items.product.images','items.product.inventory'); return view('member.cart',compact('cart')); }
+ public function index(){ $cart=(Cart::current() ?? new Cart)->load('items.product.images','items.product.inventory'); $cart->useCurrentPrices(); return view('member.cart',compact('cart')); }
  public function add(Request $r, Product $product){
   $r->validate(['quantity'=>'required|integer|min:1|max:999']);
   if($product->status !== 'active'){

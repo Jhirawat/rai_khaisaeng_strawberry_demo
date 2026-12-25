@@ -238,5 +238,7 @@
   "Calculating the latest total…": "Calculating the latest total…",
   "The total is up to date": "The total is up to date",
   "Could not calculate the total.": "Could not calculate the total.",
-  "Try again": "Try again"
+  "Try again": "Try again",
+  "Your items or total changed. The new total is ฿:total. Please check it and place the order again.": "Your items or total changed. The new total is ฿:total. Please check it and place the order again.",
+  "If you have already transferred, contact the farm before paying more.": "If you have already transferred, contact the farm before paying more."
 }
