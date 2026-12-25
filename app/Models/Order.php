@@ -8,8 +8,10 @@ use Illuminate\Support\Str;
 class Order extends Model
 {
     protected $fillable = [
-        'user_id', 'order_number', 'status', 'payment_status', 'subtotal', 'shipping_fee', 'vat_amount', 'before_vat_amount', 'withholding_tax_amount', 'shipping_rule_note', 'total', 'shipping_address_snapshot', 'needs_tax_invoice', 'customer_tax_id', 'customer_tax_name', 'customer_tax_address', 'expires_at', 'ordered_at', 'cancelled_at', 'stock_returned_at',
+        'user_id', 'guest_token', 'guest_name', 'guest_phone', 'order_number', 'status', 'payment_status', 'subtotal', 'shipping_fee', 'vat_amount', 'before_vat_amount', 'withholding_tax_amount', 'shipping_rule_note', 'total', 'shipping_address_snapshot', 'needs_tax_invoice', 'customer_tax_id', 'customer_tax_name', 'customer_tax_address', 'expires_at', 'ordered_at', 'cancelled_at', 'stock_returned_at',
     ];
+
+    protected $hidden = ['guest_token'];
 
     protected $casts = [
         'expires_at' => 'datetime',
@@ -36,6 +38,11 @@ class Order extends Model
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function getCustomerNameAttribute(): string
+    {
+        return $this->user?->name ?? $this->guest_name ?? '-';
     }
 
     public function items()

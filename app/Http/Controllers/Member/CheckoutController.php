@@ -14,8 +14,10 @@ use App\Models\Shipment;
 use App\Models\ShippingAddress;
 use App\Models\User;
 use App\Services\SlipOcrService;
+use App\Support\GuestOrders;
 use App\Support\PaymentAccount;
 use App\Support\ValidatesThaiAddress;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -27,12 +29,12 @@ class CheckoutController extends Controller
 
     public function form()
     {
-        $cart = Cart::with('items.product')->firstOrCreate(['user_id' => auth()->id()]);
-        if ($cart->items->isEmpty()) {
+        $cart = Cart::current()?->load('items.product');
+        if (! $cart || $cart->items->isEmpty()) {
             return redirect()->route('member.cart')->with('error', __('Your cart is empty. Please choose products before checkout.'));
         }
 
-        $addresses = ShippingAddress::where('user_id', auth()->id())->orderByDesc('is_default')->latest()->get();
+        $addresses = auth()->check() ? ShippingAddress::where('user_id', auth()->id())->orderByDesc('is_default')->latest()->get() : collect();
         $defaultAddress = $addresses->firstWhere('is_default', true) ?: $addresses->first();
         $summary = $this->orderSummary($cart, optional($defaultAddress)->province);
 
@@ -45,7 +47,7 @@ class CheckoutController extends Controller
     public function summary(Request $request)
     {
         $data = $request->validate(['province' => 'nullable|string|max:100']);
-        $cart = Cart::with('items')->where('user_id', auth()->id())->first();
+        $cart = Cart::current()?->load('items');
 
         if (! $cart || $cart->items->isEmpty()) {
             return response()->json(['message' => __('Your cart is empty. Please choose products before checkout.')], 422);
@@ -106,8 +108,12 @@ class CheckoutController extends Controller
             }
         }
 
-        $cart = Cart::with('items.product.inventory')->where('user_id', auth()->id())->first();
+        $cart = Cart::current()?->load('items.product.inventory');
         if (! $cart || $cart->items->isEmpty()) {
+            if (auth()->guest() && $placed = GuestOrders::justPlaced()) {
+                return $this->toGuestOrder($placed);
+            }
+
             return redirect()->route('member.cart')->with('error', __('Your cart is empty. Please choose products before checkout.'));
         }
 
@@ -123,22 +129,33 @@ class CheckoutController extends Controller
             }
         }
 
-        $userId = (int) auth()->id();
+        $userId = auth()->id();
+        $cartId = $cart->id;
 
-        return DB::transaction(function () use ($d, $r, $slipAnalysis, $userId) {
-            $lockedUser = User::withTrashed()->lockForUpdate()->find($userId);
-            if (! $lockedUser || $lockedUser->trashed() || ! $lockedUser->is_active) {
+        $place = fn () => DB::transaction(function () use ($d, $r, $slipAnalysis, $userId, $cartId) {
+            $lockedUser = $userId ? User::withTrashed()->lockForUpdate()->find($userId) : null;
+            if ($userId && (! $lockedUser || $lockedUser->trashed() || ! $lockedUser->is_active)) {
                 return redirect()->route('login')->with('error', 'ไม่สามารถสร้างคำสั่งซื้อได้ เนื่องจากบัญชีไม่ได้เปิดใช้งาน');
             }
 
             // Edge case: lock ตะกร้าใน Transaction ป้องกัน double submit / กด Checkout ซ้ำพร้อมกัน
-            $cart = Cart::where('user_id', $lockedUser->id)->lockForUpdate()->first();
+            $cart = Cart::whereKey($cartId)->lockForUpdate()->first();
             if (! $cart) {
                 return redirect()->route('member.cart')->with('error', __('Your cart is empty. Please choose products before checkout.'));
             }
             $cart->load('items.product.inventory');
             if ($cart->items->isEmpty()) {
+                if (! $userId) {
+                    $placed = GuestOrders::justPlaced();
+
+                    return $placed ? $this->toGuestOrder($placed) : redirect()->route('member.cart');
+                }
+
                 return redirect()->route('member.orders')->with('success', 'คำสั่งซื้อล่าสุดถูกสร้างแล้ว หรือไม่มีสินค้าในตะกร้า');
+            }
+
+            if (! $userId) {
+                GuestOrders::enforceLimits($d['phone']);
             }
 
             foreach ($cart->items as $item) {
@@ -166,7 +183,10 @@ class CheckoutController extends Controller
             $isCashOnDelivery = $d['payment_method'] === 'cod';
 
             $order = Order::create([
-                'user_id' => $lockedUser->id,
+                'user_id' => $userId,
+                'guest_token' => $userId ? null : $cart->guest_token,
+                'guest_name' => $userId ? null : $d['recipient_name'],
+                'guest_phone' => $userId ? null : $d['phone'],
                 'order_number' => Order::generateOrderNumber(),
                 'status' => $isCashOnDelivery ? 'confirmed' : 'pending_payment',
                 'payment_status' => 'pending',
@@ -203,7 +223,7 @@ class CheckoutController extends Controller
                     'type' => 'order_deduct',
                     'quantity' => $i->quantity,
                     'note' => 'ตัดสต๊อกจากคำสั่งซื้อ '.$order->order_number,
-                    'user_id' => $lockedUser->id,
+                    'user_id' => $userId,
                 ]);
             }
 
@@ -222,9 +242,23 @@ class CheckoutController extends Controller
             ]);
             Shipment::create(['order_id' => $order->id]);
             $cart->items()->delete();
+            if (! $userId) {
+                GuestOrders::countOrder();
+
+                return $this->toGuestOrder($order);
+            }
 
             return redirect()->route('member.orders.show', $order)->with('success', __('Order created successfully').' · '.$order->order_number.' · '.__('Please keep your order number for tracking.'));
         });
+
+        return $userId ? $place() : GuestOrders::onePerPhone($d['phone'], $place);
+    }
+
+    private function toGuestOrder(Order $order): RedirectResponse
+    {
+        GuestOrders::allow($order);
+
+        return redirect()->route('guest.orders.show', $order->order_number)->with('success', __('Order created successfully').' · '.$order->order_number);
     }
 
     private function orderSummary(Cart $cart, ?string $province = null): array

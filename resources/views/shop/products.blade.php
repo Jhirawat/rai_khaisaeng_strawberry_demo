@@ -35,14 +35,11 @@
                                 <div class="fs-5 fw-bold text-danger mb-3">฿{{number_format($p->price,2)}}</div>
                                 <div class="d-flex gap-2 flex-wrap">
                                     <a class="btn btn-sm btn-outline-brand rounded-pill" href="{{route('shop.product',$p)}}">{{__('Details')}}</a>
-                                    @auth @if($stock > 0)
+                                    @if($stock > 0)
                                         <form class="js-add-to-cart" method="post" action="{{route('member.cart.add',$p)}}">@csrf<input type="hidden" name="quantity" value="1"><button class="btn btn-sm btn-brand rounded-pill"><i class="bi bi-cart-plus"></i> {{__('Add to Cart')}}</button></form>
                                     @else
                                         <button class="btn btn-sm btn-secondary rounded-pill" disabled>{{__('Out of stock')}}</button>
                                     @endif
-                                    @else
-                                        <a href="{{route('login')}}" class="btn btn-sm btn-brand rounded-pill"><i class="bi bi-lock"></i> {{$stock > 0 ? __('Add to Cart') : __('View product')}}</a>
-                                    @endauth
                                 </div>
                             </div>
                         </div>

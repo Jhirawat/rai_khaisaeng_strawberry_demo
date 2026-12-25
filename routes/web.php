@@ -17,6 +17,7 @@ use App\Http\Controllers\Admin\SocialLoginStatusController;
 use App\Http\Controllers\Admin\ThemeController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\GuestOrderController;
 use App\Http\Controllers\Member\CartController;
 use App\Http\Controllers\Member\CheckoutController;
 use App\Http\Controllers\Member\OrderController as MemberOrderController;
@@ -51,19 +52,32 @@ Route::get('/auth/{provider}/callback', [AuthController::class, 'handleProviderC
 Route::middleware(['auth'])->get('/receipts/{order}', [ReceiptController::class, 'show'])->name('receipts.show');
 Route::middleware(['auth'])->get('/receipts/{order}/download', [ReceiptController::class, 'download'])->name('receipts.download');
 
-Route::middleware(['auth'])->prefix('member')->name('member.')->group(function () {
-    Route::get('/profile', [ProfileController::class, 'show'])->name('profile');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::post('/addresses', [ProfileController::class, 'storeAddress'])->name('addresses.store');
-    Route::patch('/addresses/{address}', [ProfileController::class, 'updateAddress'])->name('addresses.update');
-    Route::delete('/addresses/{address}', [ProfileController::class, 'destroyAddress'])->name('addresses.destroy');
+// ตะกร้าและสั่งซื้อใช้ได้ทั้งสมาชิกและคนที่ไม่มีบัญชี
+Route::prefix('member')->name('member.')->group(function () {
     Route::get('/cart', [CartController::class, 'index'])->name('cart');
     Route::post('/cart/add/{product}', [CartController::class, 'add'])->name('cart.add');
     Route::patch('/cart/item/{item}', [CartController::class, 'update'])->name('cart.update');
     Route::delete('/cart/item/{item}', [CartController::class, 'destroy'])->name('cart.destroy');
     Route::get('/checkout', [CheckoutController::class, 'form'])->name('checkout');
     Route::get('/checkout/summary', [CheckoutController::class, 'summary'])->name('checkout.summary');
-    Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+    Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:guest-checkout')->name('checkout.store');
+});
+
+// ออเดอร์ที่ไม่มีบัญชี: เปิดได้เฉพาะเครื่องที่สั่ง หรือคนที่กรอกเลขออเดอร์และเบอร์ตรงกัน
+Route::name('guest.orders.')->group(function () {
+    Route::get('/track-order', [GuestOrderController::class, 'track'])->name('track');
+    Route::post('/track-order', [GuestOrderController::class, 'find'])->name('find');
+    Route::get('/orders/{number}', [GuestOrderController::class, 'show'])->name('show');
+    Route::get('/orders/{number}/receipt', [ReceiptController::class, 'guestShow'])->name('receipt');
+    Route::get('/orders/{number}/receipt/download', [ReceiptController::class, 'guestDownload'])->name('receipt.download');
+});
+
+Route::middleware(['auth'])->prefix('member')->name('member.')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'show'])->name('profile');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::post('/addresses', [ProfileController::class, 'storeAddress'])->name('addresses.store');
+    Route::patch('/addresses/{address}', [ProfileController::class, 'updateAddress'])->name('addresses.update');
+    Route::delete('/addresses/{address}', [ProfileController::class, 'destroyAddress'])->name('addresses.destroy');
     Route::get('/orders', [MemberOrderController::class, 'index'])->name('orders');
     Route::get('/orders/{order}', [MemberOrderController::class, 'show'])->name('orders.show');
 });

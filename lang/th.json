@@ -210,5 +210,14 @@
   "Shipping address": "ที่อยู่จัดส่ง",
   "PromptPay QR": "QR พร้อมเพย์",
   "Receiver": "ชื่อผู้รับ",
-  "Choose a province first. A QR code with your exact total will appear here.": "เลือกจังหวัดก่อน แล้ว QR พร้อมยอดที่ต้องจ่ายจะขึ้นตรงนี้"
+  "Choose a province first. A QR code with your exact total will appear here.": "เลือกจังหวัดก่อน แล้ว QR พร้อมยอดที่ต้องจ่ายจะขึ้นตรงนี้",
+  "Use the order number and the phone number given with the order. No account needed.": "ใช้เลขออเดอร์และเบอร์โทรที่ให้ไว้ตอนสั่ง ไม่ต้องมีบัญชี",
+  "Order number": "เลขออเดอร์",
+  "View order": "ดูออเดอร์",
+  "Ordered with an account?": "สั่งด้วยบัญชีสมาชิก?",
+  "Track another order": "ติดตามออเดอร์อื่น",
+  "Keep this order number": "เก็บเลขออเดอร์นี้ไว้",
+  "Track it with this number and your phone number. No account needed.": "ติดตามด้วยเลขออเดอร์และเบอร์โทร ไม่ต้องมีบัญชี",
+  "Order right away. No account needed.": "สั่งได้เลย ไม่ต้องสมัครสมาชิก",
+  "Have an account? Login": "มีบัญชีแล้ว? เข้าสู่ระบบ"
 }

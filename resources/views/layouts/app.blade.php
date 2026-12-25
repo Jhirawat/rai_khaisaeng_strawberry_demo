@@ -68,11 +68,7 @@
 <a class="skip-link" href="#main-content">{{__('Skip to content')}}</a>
 @php
     $navCategories = \App\Models\Category::where('is_active',1)->orderBy('name')->get();
-    $cartCount = 0;
-    if(auth()->check()){
-        $cart = \App\Models\Cart::where('user_id',auth()->id())->with('items')->first();
-        $cartCount = $cart ? $cart->items->sum('quantity') : 0;
-    }
+    $cartCount = (int) \App\Models\Cart::current()?->items()->sum('quantity');
     $currentLocale = app()->getLocale();
 @endphp
 <nav class="navbar navbar-expand-lg navbar-main py-3" aria-label="{{__('Main navigation')}}">
@@ -88,7 +84,7 @@
                         @foreach($navCategories as $c)<li><a class="dropdown-item" href="{{route('shop.products',['category'=>$c->slug])}}">{{$c->display_name}}</a></li>@endforeach
                     </ul>
                 </li>
-                @auth<li class="nav-item"><a class="nav-link {{request()->routeIs('member.orders*') ? 'active' : ''}}" href="{{route('member.orders')}}">{{__('Orders')}}</a></li>@endauth
+                @auth<li class="nav-item"><a class="nav-link {{request()->routeIs('member.orders*') ? 'active' : ''}}" href="{{route('member.orders')}}">{{__('Orders')}}</a></li>@else<li class="nav-item"><a class="nav-link {{request()->routeIs('guest.orders.*') ? 'active' : ''}}" href="{{route('guest.orders.track')}}">{{__('Track your order')}}</a></li>@endauth
                 @auth @if(auth()->user()->role!='member')<li class="nav-item"><a class="nav-link" href="{{route('admin.dashboard')}}">Admin</a></li>@endif @endauth
             </ul>
             <form class="d-flex search-box me-lg-3" method="get" action="{{route('shop.products')}}"><label class="visually-hidden" for="navProductSearch">{{__('Search products')}}</label><input id="navProductSearch" class="form-control rounded-pill" name="search" placeholder="{{__('Search products')}}" value="{{request('search')}}"></form>
@@ -100,8 +96,8 @@
                 </ul>
             </div>
             <div class="navbar-nav align-items-lg-center">
+                <a class="nav-link cart-link me-lg-2" href="{{route('member.cart')}}" aria-label="{{__('Shopping Cart')}}"><i class="bi bi-cart3" aria-hidden="true"></i><span id="cartBadge" class="cart-badge" @if($cartCount<1) style="display:none" @endif>{{$cartCount}}</span></a>
                 @auth
-                    <a class="nav-link cart-link me-lg-2" href="{{route('member.cart')}}" aria-label="{{__('Shopping Cart')}}"><i class="bi bi-cart3" aria-hidden="true"></i><span id="cartBadge" class="cart-badge" @if($cartCount<1) style="display:none" @endif>{{$cartCount}}</span></a>
                     <div class="dropdown">
                         <button class="btn btn-sm btn-light rounded-pill dropdown-toggle d-flex align-items-center gap-2 px-3" data-bs-toggle="dropdown" type="button">
                             <span class="avatar-dot"><i class="bi bi-person-circle"></i></span><span class="d-none d-lg-inline">{{auth()->user()->name}}</span>
@@ -142,7 +138,7 @@
             @endphp
             <div class="col-lg-3"><h5 class="fw-bold">{{__('Rai Khaisaeng Strawberry Farm')}}</h5><p class="mb-2">{{__('Rai Khaisaeng Strawberry Farm and Community Products')}}</p>@foreach($companyContacts as $contact)<p class="mb-1"><i class="bi bi-person"></i> {{$contact['name']}} {{$contact['phone']}}</p>@endforeach @if($contactTel !== '')<a class="btn btn-outline-light px-4 mt-2" href="tel:{{$contactTel}}">{{__('Contact Us')}} <i class="bi bi-chevron-right"></i></a>@endif</div>
             <div class="col-lg-4"><h5 class="fw-bold">{{__('Map and Branch')}}</h5><p>{{__('Rai Khaisaeng Strawberry Farm')}} {{__('Bo Kaeo Subdistrict, Samoeng District, Chiang Mai')}}</p><iframe class="footer-map mb-2" loading="lazy" title="{{__('Map of Rai Khaisaeng Strawberry Farm')}}" src="{{$companyMapEmbed}}"></iframe><a target="_blank" rel="noopener noreferrer" href="{{$companyMapUrl}}"><i class="bi bi-map me-2"></i> {{__('Open Google Maps')}}</a></div>
-            <div class="col-lg-3"><h5 class="fw-bold">{{__('Help')}}</h5><p><a href="{{route('shop.products')}}">{{__('All Products')}}</a></p>@auth<p><a href="{{route('member.orders')}}">{{__('Orders')}}</a></p>@else<p><a href="{{route('login')}}">{{__('Track your order')}}</a></p>@endauth @if($contactTel !== '')<p><a href="tel:{{$contactTel}}">{{__('Contact the farm')}}</a></p>@endif</div>
+            <div class="col-lg-3"><h5 class="fw-bold">{{__('Help')}}</h5><p><a href="{{route('shop.products')}}">{{__('All Products')}}</a></p>@auth<p><a href="{{route('member.orders')}}">{{__('Orders')}}</a></p>@else<p><a href="{{route('guest.orders.track')}}">{{__('Track your order')}}</a></p>@endauth @if($contactTel !== '')<p><a href="tel:{{$contactTel}}">{{__('Contact the farm')}}</a></p>@endif</div>
             <div class="col-lg-2"><h5 class="fw-bold">{{__('Contact Channels')}}</h5><div class="mt-3">@if($socialFacebook !== '#')<a class="social-circle social-facebook" href="{{$socialFacebook}}" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="bi bi-facebook"></i></a>@endif @if($socialYoutube !== '#')<a class="social-circle social-youtube" href="{{$socialYoutube}}" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><i class="bi bi-youtube"></i></a>@endif @if($socialLine !== '#')<a class="social-circle social-line" href="{{$socialLine}}" target="_blank" rel="noopener noreferrer" aria-label="LINE"><i class="bi bi-line"></i></a>@endif</div></div>
         </div>
         <hr class="border-light opacity-25 my-4"><div class="d-flex flex-wrap justify-content-between small"><span>© {{date('Y')}} {{__('Rai Khaisaeng Strawberry Farm')}}</span><span>{{__('Privacy Policy')}} | {{__('Customer Policy')}}</span></div>

@@ -23,7 +23,7 @@
                 <h3 class="text-danger fw-bold my-3">฿{{number_format($product->price,2)}}</h3>
                 <p class="text-muted">{{$product->display_description}}</p>
                 <p><span class="stock-chip {{$stock > 10 ? 'in' : ($stock > 0 ? 'low' : 'out')}}">{{$stock > 10 ? __('In Stock') : ($stock > 0 ? __('Low stock') : __('Out of stock'))}}</span> @if($stock > 0)<span class="ms-2 text-muted">{{$stock}} {{__('pieces')}}</span>@endif</p>
-                @auth @if($stock > 0)
+                @if($stock > 0)
                     <form method="post" action="{{route('member.cart.add',$product)}}" class="js-add-to-cart d-flex flex-wrap gap-2 align-items-center product-buy-form">@csrf
                         <div class="qty-pill product-qty-control" data-min="1" data-max="{{$stock}}">
                             <button type="button" class="btn btn-outline-brand js-qty-minus" aria-label="ลดจำนวน">−</button>
@@ -48,9 +48,6 @@
                     @else
                         <div class="alert alert-warning rounded-4 mb-0"><i class="bi bi-bell me-2"></i>{{__('This product is currently out of stock. Please check back later.')}}</div>
                     @endif
-                @else
-                    @if($stock > 0)<a href="{{route('login')}}" class="btn btn-brand rounded-pill px-4"><i class="bi bi-lock"></i> {{__('Login to Buy')}}</a>@else<div class="alert alert-warning rounded-4 mb-0">{{__('This product is currently out of stock. Please check back later.')}}</div>@endif
-                @endauth
             </div>
         </div>
     </div>

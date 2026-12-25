@@ -57,7 +57,7 @@ $hasStatusTargets=count($options)>1;
 <tr>
     <td class="text-nowrap">{{optional($o->ordered_at ?? $o->created_at)->format('d/m/Y H:i')}}</td>
     <td class="text-nowrap fw-bold"><a href="{{route('admin.orders.show',$o)}}">{{$o->order_number}}</a></td>
-    <td class="text-nowrap">{{$o->user->name ?? '-'}}</td>
+    <td class="text-nowrap">{{$o->customer_name}}@if(!$o->user_id) <span class="badge text-bg-light border">ไม่มีบัญชี</span>@endif</td>
     <td class="text-nowrap fw-bold text-danger">฿{{number_format($o->total,2)}}</td>
     <td class="text-nowrap"><span class="badge bg-light text-dark border">{{$o->payment->method ?? '-'}}</span> <span class="badge bg-secondary">{{$o->payment->status ?? $o->payment_status}}</span></td>
     <td class="text-nowrap">{{$o->shipment->tracking_number ? 'Tracking: '.$o->shipment->tracking_number : '-'}}</td>

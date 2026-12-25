@@ -73,11 +73,7 @@
                             <h3><a href="{{route('shop.product',$p)}}">{{$p->display_name}}</a></h3>
                             <div class="product-card-bottom">
                                 <strong class="product-price">฿{{number_format($p->price,2)}}</strong>
-                                @auth
                                     <form class="js-add-to-cart" method="post" action="{{route('member.cart.add',$p)}}">@csrf<input type="hidden" name="quantity" value="1"><button class="quick-add" aria-label="{{__('Add to Cart')}} {{$p->display_name}}" @disabled($stock < 1)><i class="bi bi-plus-lg"></i></button></form>
-                                @else
-                                    <a href="{{route('login')}}" class="quick-add" aria-label="{{__('Login to Buy')}} {{$p->display_name}}"><i class="bi bi-plus-lg"></i></a>
-                                @endauth
                             </div>
                         </div>
                     </article>

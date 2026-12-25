@@ -2,8 +2,7 @@
 namespace App\Http\Controllers\Member;
 use App\Http\Controllers\Controller; use App\Models\{Cart,CartItem,Product}; use Illuminate\Http\Request;
 class CartController extends Controller{
- private function cart(){return Cart::firstOrCreate(['user_id'=>auth()->id()]);}
- public function index(){ $cart=$this->cart()->load('items.product.images','items.product.inventory'); return view('member.cart',compact('cart')); }
+ public function index(){ $cart=(Cart::current() ?? new Cart)->load('items.product.images','items.product.inventory'); return view('member.cart',compact('cart')); }
  public function add(Request $r, Product $product){
   $r->validate(['quantity'=>'required|integer|min:1|max:999']);
   if($product->status !== 'active'){
@@ -12,7 +11,7 @@ class CartController extends Controller{
    return back()->with('error',$msg);
   }
   $available=(int) optional($product->inventory)->quantity;
-  $cart=$this->cart();
+  $cart=Cart::currentOrCreate();
   $item=CartItem::firstOrNew(['cart_id'=>$cart->id,'product_id'=>$product->id]);
   $newQty=($item->exists?$item->quantity:0)+(int)$r->quantity;
   if($available < $newQty){
@@ -28,7 +27,7 @@ class CartController extends Controller{
   return back()->with('success','เพิ่มสินค้าลงตะกร้าแล้ว');
  }
  public function update(Request $r, CartItem $item){
-  abort_unless($item->cart->user_id===auth()->id(),403);
+  abort_unless($item->cart->isMine(),403);
   $r->validate(['quantity'=>'required|integer|min:1|max:999']);
   $item->load('product.inventory');
   $available=(int) optional($item->product->inventory)->quantity;
@@ -36,5 +35,5 @@ class CartController extends Controller{
   $item->update(['quantity'=>(int)$r->quantity]);
   return back()->with('success','อัปเดตจำนวนสินค้าแล้ว');
  }
- public function destroy(CartItem $item){abort_unless($item->cart->user_id===auth()->id(),403); $item->delete(); return back();}
+ public function destroy(CartItem $item){abort_unless($item->cart->isMine(),403); $item->delete(); return back();}
 }

@@ -35,6 +35,8 @@ class OrderController extends Controller
                 $keyword = trim($request->search);
                 $q->where(function ($qq) use ($keyword) {
                     $qq->where('order_number', 'like', "%{$keyword}%")
+                        ->orWhere('guest_name', 'like', "%{$keyword}%")
+                        ->orWhere('guest_phone', 'like', "%{$keyword}%")
                         ->orWhereHas('user', fn ($u) => $u->where('name', 'like', "%{$keyword}%")->orWhere('email', 'like', "%{$keyword}%"));
                 });
             })->latest()->paginate(20)->withQueryString();

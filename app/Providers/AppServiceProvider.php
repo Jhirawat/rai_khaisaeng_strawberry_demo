@@ -2,9 +2,15 @@
 
 namespace App\Providers;
 
-use Illuminate\Support\ServiceProvider;
+use App\Models\Cart;
+use App\Models\User;
+use Illuminate\Auth\Events\Login;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -19,6 +25,10 @@ class AppServiceProvider extends ServiceProvider
         if (app()->environment('production') || str_starts_with((string) config('app.url'), 'https://')) {
             URL::forceScheme('https');
         }
+
+        Event::listen(fn (Login $event) => $event->user instanceof User ? Cart::moveGuestCartTo($event->user) : null);
+        RateLimiter::for('guest-checkout', fn (Request $request) => $request->user() ? Limit::none() : Limit::perMinute(10)->by($request->ip())
+            ->response(fn () => back()->withInput()->with('error', 'กดบ่อยเกินไป กรุณารอ 1 นาทีแล้วลองใหม่')));
 
         if (class_exists(\SocialiteProviders\Manager\SocialiteWasCalled::class)
             && class_exists(\SocialiteProviders\Line\Provider::class)) {

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Order;
 use App\Models\Setting;
+use App\Support\GuestOrders;
 use Barryvdh\DomPDF\Facade\Pdf;
 
 class ReceiptController extends Controller
@@ -33,6 +34,26 @@ class ReceiptController extends Controller
     public function show(Order $order)
     {
         $this->authorizeMember($order);
+
+        return $this->showReceipt($order);
+    }
+
+    public function guestShow(string $number)
+    {
+        $order = GuestOrders::openable($number);
+
+        return $order ? $this->showReceipt($order) : GuestOrderController::askAgain();
+    }
+
+    public function guestDownload(string $number)
+    {
+        $order = GuestOrders::openable($number);
+
+        return $order ? $this->downloadReceipt($order) : GuestOrderController::askAgain();
+    }
+
+    private function showReceipt(Order $order)
+    {
         $order = $this->loadReceiptOrder($order);
         abort_unless($this->canIssue($order), 403, 'ยังไม่สามารถออกใบเสร็จได้');
 
@@ -42,6 +63,12 @@ class ReceiptController extends Controller
     public function download(Order $order)
     {
         $this->authorizeMember($order);
+
+        return $this->downloadReceipt($order);
+    }
+
+    private function downloadReceipt(Order $order)
+    {
         $order = $this->loadReceiptOrder($order);
         abort_unless($this->canIssue($order), 403, 'ยังไม่สามารถออกใบเสร็จได้');
         $receiptNo = $this->receiptNo($order);

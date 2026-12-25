@@ -211,5 +211,14 @@
   "Shipping address": "Shipping address",
   "PromptPay QR": "PromptPay QR",
   "Receiver": "Receiver",
-  "Choose a province first. A QR code with your exact total will appear here.": "Choose a province first. A QR code with your exact total will appear here."
+  "Choose a province first. A QR code with your exact total will appear here.": "Choose a province first. A QR code with your exact total will appear here.",
+  "Use the order number and the phone number given with the order. No account needed.": "Use the order number and the phone number given with the order. No account needed.",
+  "Order number": "Order number",
+  "View order": "View order",
+  "Ordered with an account?": "Ordered with an account?",
+  "Track another order": "Track another order",
+  "Keep this order number": "Keep this order number",
+  "Track it with this number and your phone number. No account needed.": "Track it with this number and your phone number. No account needed.",
+  "Order right away. No account needed.": "Order right away. No account needed.",
+  "Have an account? Login": "Have an account? Login"
 }

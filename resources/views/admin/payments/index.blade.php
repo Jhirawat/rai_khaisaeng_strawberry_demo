@@ -8,7 +8,7 @@
     @foreach($payments as $p)
     <tr>
         <td><a href="{{route('admin.orders.show',$p->order)}}" class="fw-bold">{{$p->order->order_number}}</a></td>
-        <td>{{$p->order->user->name ?? '-'}}</td>
+        <td>{{$p->order->customer_name}}@if(!$p->order->user_id) <span class="badge text-bg-light border">ไม่มีบัญชี</span>@endif</td>
         <td><span class="badge bg-info">{{['qr'=>'QR Code','bank_transfer'=>'โอนธนาคาร','cod'=>'เก็บเงินปลายทาง'][$p->method] ?? $p->method}}</span></td>
         <td class="fw-bold text-danger">฿{{number_format($p->amount,2)}}</td>
         <td>@if($p->slip_path)<a target="_blank" rel="noopener noreferrer" href="{{route('admin.payments.slip',$p)}}"><img src="{{route('admin.payments.slip',$p)}}" style="width:80px;height:80px;object-fit:cover" class="rounded border"></a>@else<span class="text-muted">ไม่มีสลิป</span>@endif</td>

@@ -16,7 +16,8 @@
 <div class="container">
     <div class="mb-4">
         <h2 class="fw-bold mb-1">{{__('Checkout')}}</h2>
-        <p class="text-muted mb-0">{{__('Select address, review products, and choose payment method')}}</p>
+        @auth<p class="text-muted mb-0">{{__('Select address, review products, and choose payment method')}}</p>@endauth
+        @guest<p class="mb-0">{{__('Order right away. No account needed.')}} <a href="{{route('login')}}">{{__('Have an account? Login')}}</a></p>@endguest
     </div>
 
     @if($errors->any())
@@ -49,13 +50,13 @@
                         </select>
                         <div class="form-text">{{__('To add or edit addresses, go to')}} <a href="{{route('member.profile')}}#address">{{__('My Account')}}</a></div>
                     </div>
-                    @else
+                    @elseif(auth()->check())
                     <div class="alert alert-warning rounded-4">{{__('No saved address. You can enter a new one below or add a permanent address at')}} <a href="{{route('member.profile')}}#address">{{__('My Account')}}</a></div>
                     @endif
                     <div class="row g-3" data-thai-address id="checkoutAddressBox">
-                        <div class="col-md-6"><label class="form-label">{{__('Recipient Name')}}</label><input id="recipientName" class="form-control rounded-pill" name="recipient_name" value="{{old('recipient_name',optional($defaultAddress)->recipient_name ?? auth()->user()->name)}}" required></div>
-                        <div class="col-md-6"><label class="form-label">{{__('Phone')}}</label><input id="recipientPhone" class="form-control rounded-pill" name="phone" value="{{old('phone',optional($defaultAddress)->phone ?? auth()->user()->phone)}}" required inputmode="numeric" pattern="[0-9]{9,10}" maxlength="10" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)"></div>
-                        <div class="col-12"><label class="form-label">{{__('Address / House No. / Village / Alley / Road')}}</label><textarea id="recipientAddress" class="form-control rounded-4" name="address" rows="3" required>{{old('address',optional($defaultAddress)->address ?? auth()->user()->address)}}</textarea></div>
+                        <div class="col-md-6"><label class="form-label">{{__('Recipient Name')}}</label><input id="recipientName" class="form-control rounded-pill" name="recipient_name" value="{{old('recipient_name',optional($defaultAddress)->recipient_name ?? auth()->user()?->name)}}" required></div>
+                        <div class="col-md-6"><label class="form-label">{{__('Phone')}}</label><input id="recipientPhone" class="form-control rounded-pill" name="phone" value="{{old('phone',optional($defaultAddress)->phone ?? auth()->user()?->phone)}}" required inputmode="numeric" pattern="[0-9]{9,10}" maxlength="10" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)"></div>
+                        <div class="col-12"><label class="form-label">{{__('Address / House No. / Village / Alley / Road')}}</label><textarea id="recipientAddress" class="form-control rounded-4" name="address" rows="3" required>{{old('address',optional($defaultAddress)->address ?? auth()->user()?->address)}}</textarea></div>
                         <div class="col-md-3"><label class="form-label">{{__('Province')}}</label><select id="recipientProvince" class="form-select rounded-pill" name="province" data-province data-value="{{old('province',optional($defaultAddress)->province)}}" required></select></div>
                         <div class="col-md-3"><label class="form-label">{{__('District')}}</label><select id="recipientDistrict" class="form-select rounded-pill" name="district" data-district data-value="{{old('district',optional($defaultAddress)->district)}}" required></select></div>
                         <div class="col-md-3"><label class="form-label">{{__('Subdistrict')}}</label><select id="recipientSubdistrict" class="form-select rounded-pill" name="subdistrict" data-subdistrict data-value="{{old('subdistrict',optional($defaultAddress)->subdistrict)}}" required></select></div>
@@ -70,7 +71,7 @@
                         <label class="form-check-label fw-bold" for="needsTaxInvoice">{{__('I need a tax invoice / receipt with tax ID')}}</label>
                     </div>
                     <div id="taxInvoiceBox" class="row g-3" style="display:none">
-                        <div class="col-md-6"><label class="form-label">{{__('Taxpayer Name')}}</label><input class="form-control rounded-pill" name="customer_tax_name" value="{{old('customer_tax_name', auth()->user()->name)}}" placeholder="{{__('Individual or company name')}}"></div>
+                        <div class="col-md-6"><label class="form-label">{{__('Taxpayer Name')}}</label><input class="form-control rounded-pill" name="customer_tax_name" value="{{old('customer_tax_name', auth()->user()?->name)}}" placeholder="{{__('Individual or company name')}}"></div>
                         <div class="col-md-6"><label class="form-label">{{__('Tax ID')}}</label><input class="form-control rounded-pill" name="customer_tax_id" value="{{old('customer_tax_id')}}" placeholder="{{__('13 digits')}}" maxlength="13" minlength="13" inputmode="numeric" pattern="[0-9]{13}" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,13)"></div>
                         <div class="col-12"><label class="form-label">{{__('Tax Invoice Address')}}</label><textarea class="form-control rounded-4" name="customer_tax_address" rows="3" placeholder="{{__('Address for tax invoice')}}">{{old('customer_tax_address')}}</textarea><div class="form-text">{{__('If left blank, the shipping address will be used on the receipt.')}}</div></div>
                     </div>

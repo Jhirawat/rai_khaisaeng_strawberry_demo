@@ -24,5 +24,5 @@ body{background:#f3f4f6;font-family:'Segoe UI',Tahoma,sans-serif;color:#111827}.
 </head>
 <body>
 @include('receipts._receipt_body')
-<div class="no-print"><a class="btn" href="{{in_array(auth()->user()->role ?? 'member',['admin','super_admin'],true) ? route('admin.orders.show',$order) : route('member.orders.show',$order)}}">กลับไปที่ออเดอร์</a><button class="btn" onclick="window.print()">พิมพ์</button><a class="btn primary" href="{{route('receipts.download',$order)}}">ดาวน์โหลด PDF</a></div>
+<div class="no-print"><a class="btn" href="{{in_array(auth()->user()->role ?? 'member',['admin','super_admin'],true) ? route('admin.orders.show',$order) : ($order->user_id ? route('member.orders.show',$order) : route('guest.orders.show',$order->order_number))}}">กลับไปที่ออเดอร์</a><button class="btn" onclick="window.print()">พิมพ์</button><a class="btn primary" href="{{$order->user_id ? route('receipts.download',$order) : route('guest.orders.receipt.download',$order->order_number)}}">ดาวน์โหลด PDF</a></div>
 </body></html>
