@@ -60,3 +60,4 @@
 @media(max-width:760px){.order-page form{grid-template-columns:minmax(0,1fr)}.order-page h1{font-size:1.4375rem}.pick{padding:10px 8px}.pick.chosen{padding:9px 7px}}
 @media(max-width:340px){.pick-list,.order-fields{grid-template-columns:minmax(0,1fr)}}
 .contact-list a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+.order-card .order-alert{margin-top:12px}
